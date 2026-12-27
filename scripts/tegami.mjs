@@ -17,7 +17,7 @@ export const paper = tegami({
 	ignore: [onlyPublished(published.map(({ manifest }) => manifest.name))],
 	groups: {
 		pluxum: {
-			prerelease: 'alpha',
+			prerelease: 'beta',
 			syncBump: true,
 			syncGitTag: true,
 		},

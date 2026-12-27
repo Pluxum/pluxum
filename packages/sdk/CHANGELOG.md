@@ -1,3 +1,27 @@
+## @pluxum/sdk@1.0.0-beta.0 (beta)
+
+### Pluxum 1.0 Beta
+
+### Languages
+
+- European Portuguese is built in.
+- The site has a default language and a switch for each language. Board, role and site texts are written in the default language, with translations for the other open ones.
+- The mail module no longer has a default language of its own and follows the site's.
+
+### Themes
+
+- Modules can add colour themes, with any CSS, through `forum.registerThemes` (plugin API 1.4.0).
+
+### Admin and module catalog
+
+- The catalog no longer labels releases as reviewed; it flags only unsafe ones.
+- Audit entries are shorter: a module's entry shows its version and the confirmations that were given. Explanations that only repeated a title are gone.
+
+### For module authors
+
+- `@pluxum/domain` no longer exports `SECONDARY_LOCALES`; use `siteLocales()`.
+- `SiteDto.defaultTheme` is now any theme id, not one of the four built-in names.
+
 ## @pluxum/sdk@1.0.0-alpha.0 (alpha)
 
 ### Pluxum 1.0 Alpha
