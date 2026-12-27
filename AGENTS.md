@@ -31,7 +31,7 @@
 - 改了文案：`pnpm --dir apps/web i18n:extract`，补全 `apps/web/app/locales/en.po`，再跑 `pnpm --dir apps/web i18n:check`，提交 `.po`。
 - 写整句，不拼接片段；同词异义用 `context`；模块级常量用 `msg`；先把成员表达式赋给局部变量再插值，占位符才有名字。
 - SSR 每次渲染单独建 `I18n`，服务端不要用全局 `i18n` 单例。
-- 英文用美式拼写和 sentence case。固定译法：插件 Module、扩展（后台分组/插槽）Extensions、主题（帖子）Thread、话题 Topic、登录/退出/注册 Sign in/Sign out/Sign up、有用 Helpful、楼层 `#{n}`、下架 Unlist、弹幕条 Live ticker。
+- 英文用美式拼写和 sentence case。固定译法：模块 Module、主题（帖子）Thread、话题 Topic、动态 Note、登录/退出/注册 Sign in/Sign out/Sign up、有用 Helpful、`{n} 楼` `#{n}`、弹幕条 Live ticker。完整说明见 <https://pluxum.dev/docs/reference/i18n>。
 
 ## 约束
 
