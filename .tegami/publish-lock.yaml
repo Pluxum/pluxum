@@ -1,22 +1,22 @@
 core:changelogs:
-  - content: "---\npackages:\n  \"@pluxum/domain\":\n    type: major\n  \"@pluxum/runtime\":\n    type: major\n  \"@pluxum/sdk\":\n    type: major\n  \"@pluxum/ui\":\n    type: major\n---\n\n## Pluxum 1.0 Beta\n\n### Languages\n\n- European Portuguese is built in.\n- The site has a default language and a switch for each language. Board, role and site texts are written in the default language, with translations for the other open ones.\n- The mail module no longer has a default language of its own and follows the site's.\n\n### Themes\n\n- Modules can add colour themes, with any CSS, through `forum.registerThemes` (plugin API 1.4.0).\n\n### Admin and module catalog\n\n- The catalog no longer labels releases as reviewed; it flags only unsafe ones.\n- Audit entries are shorter: a module's entry shows its version and the confirmations that were given. Explanations that only repeated a title are gone.\n\n### For module authors\n\n- `@pluxum/domain` no longer exports `SECONDARY_LOCALES`; use `siteLocales()`.\n- `SiteDto.defaultTheme` is now any theme id, not one of the four built-in names.\n"
-    filename: 1.0-beta.md
+  - content: "---\npackages:\n  \"@pluxum/domain\":\n    type: patch\n  \"@pluxum/runtime\":\n    type: patch\n  \"@pluxum/sdk\":\n    type: patch\n  \"@pluxum/ui\":\n    type: patch\n---\n\n## Pluxum 1.0 Beta 1\n\n- English and Portuguese pages no longer mix in Chinese commas and parentheses.\n- The member count on the home page is plural in English and Portuguese.\n"
+    filename: 1.0-beta.1.md
     v: 0.0.0
 core:packages:
   - changelogIds:
-      - 1.0-beta.md
+      - 1.0-beta.1.md
     id: npm:@pluxum/domain
     updated: true
   - changelogIds:
-      - 1.0-beta.md
+      - 1.0-beta.1.md
     id: npm:@pluxum/runtime
     updated: true
   - changelogIds:
-      - 1.0-beta.md
+      - 1.0-beta.1.md
     id: npm:@pluxum/sdk
     updated: true
   - changelogIds:
-      - 1.0-beta.md
+      - 1.0-beta.1.md
     id: npm:@pluxum/ui
     updated: true
 npm:packages:

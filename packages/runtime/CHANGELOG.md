@@ -1,3 +1,10 @@
+## @pluxum/runtime@1.0.0-beta.1 (beta)
+
+### Pluxum 1.0 Beta 1
+
+- English and Portuguese pages no longer mix in Chinese commas and parentheses.
+- The member count on the home page is plural in English and Portuguese.
+
 ## @pluxum/runtime@1.0.0-beta.0 (beta)
 
 ### Pluxum 1.0 Beta
