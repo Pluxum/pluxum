@@ -274,6 +274,10 @@ msgstr "{label} 所在分组"
 msgid "{label}：{statusLabel}"
 msgstr "{label}：{statusLabel}"
 
+#: app/lib/admin-catalog.ts
+msgid "{label}：{value}"
+msgstr "{label}：{value}"
+
 #: app/components/shell/rail/rail-item.tsx
 msgid "{label}（{badge} 条{badgeNoun}）"
 msgstr "{label}（{badge} 条{badgeNoun}）"

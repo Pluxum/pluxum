@@ -582,7 +582,7 @@ export function formatAuditSummary(entry: AdminAuditEntry, i18n: I18n, timeZone:
 
 	const pairs = formatAuditDetailPairs(entry, i18n, timeZone)
 	if (pairs.length > 0) {
-		return pairs.map((pair) => `${pair.label}：${pair.value}`)
+		return pairs.map(({ label, value }) => t(i18n)`${label}：${value}`)
 	}
 
 	return ['—']
