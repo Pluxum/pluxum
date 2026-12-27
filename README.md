@@ -51,8 +51,8 @@ The one step requiring thought is not typing `123456` as the password. Reverse p
 ## Docs
 
 - [Self-hosting](https://pluxum.dev/docs/guide): deploy, storage, security
-- [Writing a module](https://pluxum.dev/docs/plugins): from `definePlugin` to the catalog
-- [Reference](https://pluxum.dev/docs/reference): shared modules, i18n, running your own catalog
+- [Writing a module](https://pluxum.dev/docs/plugins): from `definePlugin` to the Module Catalog
+- [Reference](https://pluxum.dev/docs/reference): shared modules, i18n, running your own Module Catalog
 - [AGENTS.md](./AGENTS.md): architecture and repo rules, addressed to the AI that will probably read them for you
 
 ## Dev
