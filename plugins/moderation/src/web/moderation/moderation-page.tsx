@@ -729,7 +729,7 @@ function ReportCard({
 							body={
 								wholeThread
 									? t`这是主题的首帖，整个主题和 ${replyCount} 条回复会一起删除，无法撤销。`
-									: t`此操作将删除被举报目标并标记举报为已处理，无法撤销。`
+									: t`删除内容并处理举报，无法撤销。`
 							}
 							confirmLabel={wholeThread ? deleteLabel : t`删除内容`}
 							onConfirm={() => submit('resolve-delete')}

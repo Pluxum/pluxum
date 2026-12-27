@@ -354,13 +354,12 @@ export class ForumModerationPlugin extends definePlugin({
 				{
 					node: REPORTS_NODE,
 					label: '处理举报',
-					description: '查看审核队列、处理举报和查看审核记录',
 					default: 'moderator',
 				},
 				{
 					node: BAN_NODE,
 					label: '封禁账号',
-					description: '只能封禁角色权重低于自己的账号，管理员不能被封禁',
+					description: '仅限权重低于自己的账号',
 					default: 'moderator',
 				},
 			],

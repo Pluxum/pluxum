@@ -687,7 +687,6 @@ function AnswerInFloor({
 				isOpen={confirmDiscard}
 				onOpenChange={setConfirmDiscard}
 				title={t`放弃正在编写的回复？`}
-				body={t`当前内容尚未发送，取消后将收起回复框。`}
 				confirmLabel={t`放弃回复`}
 				onConfirm={() => {
 					void storeDraft(draftKey, '')
@@ -805,7 +804,6 @@ export function EditPost({
 				isOpen={confirmDiscard}
 				onOpenChange={setConfirmDiscard}
 				title={t`放弃未保存的修改？`}
-				body={t`取消编辑将还原为修改前的内容。`}
 				confirmLabel={t`放弃修改`}
 				onConfirm={() => {
 					void storeDraft(`edit:${post.id}`, '')

@@ -190,14 +190,12 @@ export class ForumMessagesPlugin extends definePlugin({
 				{
 					node: SEND_NODE,
 					label: '发送私信',
-					description: '发起会话和发送私信消息',
 					default: 'member',
 					contextual: false,
 				},
 				{
 					node: MANAGE_NODE,
 					label: '管理群聊',
-					description: '重命名群聊以及添加或移除群成员',
 					default: 'member',
 					contextual: false,
 				},

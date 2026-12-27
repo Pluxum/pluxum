@@ -299,7 +299,7 @@ export function Composer({
 				<span className="min-w-0 flex-1 basis-48">
 					{shownNotice.kind === 'restored'
 						? t`已恢复上次没保存的修改`
-						: t`有一份没保存的修改，但帖子在那之后又被改过，所以没有自动填入`}
+						: t`帖子已更新，没保存的修改未自动填入`}
 				</span>
 				{shownNotice.kind === 'restored' ? (
 					<Button size="sm" tone="ghost" type="button" onPress={reset}>
@@ -643,7 +643,7 @@ export function Composer({
 					isOpen={confirmRichSwitch}
 					onOpenChange={setConfirmRichSwitch}
 					title={t`切换到富文本模式？`}
-					body={t`当前内容包含复杂 Markdown 或原始 HTML，切换后可能丢失部分格式。建议先复制备份后再切换。`}
+					body={t`部分格式可能丢失，建议先复制备份。`}
 					confirmLabel={t`仍要切换`}
 					confirmTone="primary"
 					onConfirm={() => choose('rich')}
@@ -681,7 +681,7 @@ export function Composer({
 				isOpen={confirmRichSwitch}
 				onOpenChange={setConfirmRichSwitch}
 				title={t`切换到富文本模式？`}
-				body={t`当前内容包含复杂 Markdown 或原始 HTML，切换后可能丢失部分格式。建议先复制备份后再切换。`}
+				body={t`部分格式可能丢失，建议先复制备份。`}
 				confirmLabel={t`仍要切换`}
 				confirmTone="primary"
 				onConfirm={() => choose('rich')}

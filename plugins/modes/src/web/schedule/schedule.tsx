@@ -462,9 +462,9 @@ export function ScheduleToolbarButton({
 				</label>
 				<p className="text-ink-weak text-meta">
 					{draftMode === 'scheduled' ? (
-						<Trans>「定时发布」到时间后才会自动发出主题，此前仅自己可见。</Trans>
+						<Trans>到时间才发布，此前仅自己可见。</Trans>
 					) : (
-						<Trans>「时间胶囊」立即建立主题但严格封存正文，直到到期自动解封。</Trans>
+						<Trans>主题立即发布，正文到时间才解封。</Trans>
 					)}
 				</p>
 			</DialogModal>
@@ -572,7 +572,7 @@ export function ScheduleTab({ profile }: { profile: UserProfileDto }) {
 				<EmptyState
 					icon={CalendarClock}
 					title={t`暂无待发布的定时内容`}
-					hint={t`可在发帖或回复工具栏中设置定时发布或时间胶囊。`}
+					hint={t`在编辑器工具栏里设置。`}
 				/>
 			</section>
 		)
@@ -638,7 +638,7 @@ export function ScheduleTab({ profile }: { profile: UserProfileDto }) {
 				title={t`取消待发布的「${removingTitle}」？`}
 				body={
 					removing?.toDraft !== true
-						? t`取消后该定时内容将被移除且不会自动发布，无法恢复。`
+						? t`删除后无法恢复。`
 						: occupied.data === true
 							? t`正文会放回草稿并覆盖那里已有的草稿，定时发布同时取消。`
 							: t`正文会放回草稿，定时发布同时取消。`

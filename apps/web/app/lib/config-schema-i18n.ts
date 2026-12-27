@@ -33,9 +33,7 @@ const CONFIG_TEXT: Readonly<Record<string, MessageDescriptor>> = {
 	界面组件: msg`界面组件`,
 	// Cache
 	'列表缓存时间（秒）': msg`列表缓存时间（秒）`,
-	写入时自动失效: msg`写入时自动失效`,
-	渲染结果条数: msg`渲染结果条数`,
-	进程内存缓存上限: msg`进程内存缓存上限`,
+	渲染缓存条数: msg`渲染缓存条数`,
 	// Footer
 	'显示「站内」栏': msg`显示「站内」栏`,
 	链接栏目: msg`链接栏目`,
@@ -87,7 +85,7 @@ const CONFIG_TEXT: Readonly<Record<string, MessageDescriptor>> = {
 	添加管理员: msg`添加管理员`,
 	// Accounts
 	启用邮箱密码账号: msg`启用邮箱密码账号`,
-	'关闭后仅禁用邮箱登录/注册；请确保 OIDC 与非本地管理员可用': msg`关闭后仅禁用邮箱登录/注册；请确保 OIDC 与非本地管理员可用`,
+	关闭前请确认外部登录和非本地管理员可用: msg`关闭前请确认外部登录和非本地管理员可用`,
 	注册: msg`注册`,
 	开放: msg`开放`,
 	关闭: msg`关闭`,
@@ -150,9 +148,8 @@ const CONFIG_TEXT: Readonly<Record<string, MessageDescriptor>> = {
 	摘要长度: msg`摘要长度`,
 	// Media
 	存储桶: msg`存储桶`,
-	保留以兼容旧配置: msg`保留以兼容旧配置`,
+	不再使用: msg`不再使用`,
 	'每账号附件配额（MiB）': msg`每账号附件配额（MiB）`,
-	超出后无法继续上传附件: msg`超出后无法继续上传附件`,
 	'附件大小上限（MiB）': msg`附件大小上限（MiB）`,
 	'上限 20 MiB': msg`上限 20 MiB`,
 	'头像大小上限（MiB）': msg`头像大小上限（MiB）`,

@@ -125,7 +125,6 @@ export class ForumFollowsPlugin extends definePlugin({
 				{
 					node: FOLLOW_NODE,
 					label: '关注用户和版块',
-					description: '关注或取消关注其他用户与版块',
 					default: 'member',
 					contextual: false,
 				},

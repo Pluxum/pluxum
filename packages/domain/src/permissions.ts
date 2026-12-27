@@ -649,14 +649,12 @@ export const CORE_PERMISSION_NODES: readonly PermissionNodeDef[] = Object.freeze
 	{
 		node: 'category.view',
 		label: '查看版块',
-		description: '看到版块及其中的主题',
 		default: 'guest',
 		contextual: true,
 	},
 	{
 		node: 'category.manage',
 		label: '管理版块',
-		description: '新建、编辑、排序和删除版块',
 		default: 'admin',
 		contextual: false,
 	},
@@ -704,7 +702,6 @@ export const CORE_PERMISSION_NODES: readonly PermissionNodeDef[] = Object.freeze
 	{
 		node: 'post.react',
 		label: '回应帖子',
-		description: '点赞等回应',
 		default: 'member',
 		contextual: true,
 	},
@@ -713,7 +710,7 @@ export const CORE_PERMISSION_NODES: readonly PermissionNodeDef[] = Object.freeze
 	{
 		node: 'roles.manage',
 		label: '管理角色与权限',
-		description: '只能管理权重低于自己的角色和账号，且只能授予自己拥有的权限（管理员不受限）',
+		description: '仅限权重低于自己的角色和账号，管理员不受限',
 		default: 'admin',
 		contextual: false,
 	},

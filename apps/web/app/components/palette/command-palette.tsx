@@ -572,7 +572,7 @@ function CommandPalette({
 									))}
 									{tooShortToSearch && (
 										<p role="status" className="text-ink-weak px-4 py-2 text-meta">
-											{t`即时搜索至少需要 2 个字符，回车可前往完整搜索页。`}
+											{t`输入至少 2 个字符，或按回车搜索`}
 										</p>
 									)}
 									{waitingForSearch && (

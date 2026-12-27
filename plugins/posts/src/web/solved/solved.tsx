@@ -210,7 +210,7 @@ export function AcceptAction({ post, setMenuItems }: PostActionsProps) {
 				isOpen={confirmBounty}
 				onOpenChange={setConfirmBounty}
 				title={t`采纳回答并发放 ${bountyAmount} 积分悬赏？`}
-				body={t`采纳 #${floorNumber} 楼（${authorName}）为最佳答案后，托管的 ${bountyAmount} 积分将立即发放给答主，操作不可撤回。`}
+				body={t`${bountyAmount} 积分将立即发给 #${floorNumber} 楼 ${authorName}，无法撤销。`}
 				confirmLabel={t`确认采纳并发奖`}
 				confirmTone="primary"
 				isPending={busy}

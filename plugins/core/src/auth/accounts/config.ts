@@ -10,7 +10,7 @@ export const ForumAccountsConfig = z.object({
 		.default(true)
 		.meta({
 			title: '启用邮箱密码账号',
-			description: '关闭后仅禁用邮箱登录/注册；请确保 OIDC 与非本地管理员可用',
+			description: '关闭前请确认外部登录和非本地管理员可用',
 			'x-ui': { widget: 'switch', moduleSwitch: true },
 		}),
 	registration: z

@@ -50,7 +50,6 @@ const OPS_ACTION_META: Readonly<
 > = {
 	'redis-ping': {
 		label: msg`Redis 连通性检查`,
-		description: msg`探测连接与延迟`,
 		icon: Activity,
 	},
 	'search-reindex': {
@@ -68,7 +67,6 @@ const OPS_ACTION_META: Readonly<
 	},
 	'bounty-expire': {
 		label: msg`退回过期悬赏`,
-		description: msg`结算过期悬赏并退积分`,
 		icon: Sparkles,
 	},
 	'digest-send': {
@@ -82,7 +80,6 @@ const OPS_ACTION_META: Readonly<
 	},
 	recount: {
 		label: msg`重算计数`,
-		description: msg`按实际帖子重新统计主题回复数与版块主题数`,
 		icon: RefreshCw,
 	},
 }
@@ -439,10 +436,10 @@ export function AdminOpsView({ available, error, ops }: AdminOpsViewProps) {
 				}
 				body={
 					confirmAction?.key === 'digest-send'
-						? t`将立即向离开一段时间、且有新内容可看的订阅用户发送摘要邮件，发出后无法撤回。`
+						? t`向离开一段时间且有新内容的订阅用户发信，无法撤回。`
 						: confirmAction?.key === 'search-reindex'
-							? t`将重建全站搜索索引，期间可能增加数据库负载。`
-							: t`将重新统计主题与版块计数，期间可能产生短暂查询压力。`
+							? t`期间数据库负载会升高。`
+							: t`期间数据库负载会升高。`
 				}
 				confirmLabel={t`确认执行`}
 				confirmTone={confirmAction?.key === 'digest-send' ? 'danger' : 'primary'}
