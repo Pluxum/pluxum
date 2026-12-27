@@ -3875,11 +3875,6 @@ msgstr "已安装的版本"
 msgid "已安装的版本能证明由 {previous} 构建，这个版本没有来源证明"
 msgstr "已安装的版本能证明由 {previous} 构建，这个版本没有来源证明"
 
-#: app/components/admin/market-parts.tsx
-#: app/routes/admin-plugin-install.tsx
-msgid "已审核"
-msgstr "已审核"
-
 #: ../../plugins/moderation/src/web/moderation/user-ban-tab.tsx
 msgid "已封禁"
 msgstr "已封禁"
@@ -5417,10 +5412,6 @@ msgstr "未知的操作。"
 #: ../../packages/ui/src/api-errors.ts
 msgid "未知的角色"
 msgstr "未知的角色"
-
-#: app/routes/market-plugin.tsx
-msgid "未经人工审核"
-msgstr "未经人工审核"
 
 #: app/routes/admin-plugin-install.tsx
 msgid "未自动安装的依赖："

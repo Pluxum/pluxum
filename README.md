@@ -22,7 +22,7 @@ Built-in features are modules, on the same API as yours. The code still says `pl
 
 Install one from Admin while the forum is running. No rebuild, and no `npm install` on your server. Before you approve it, you get its declared capabilities, its SQL migrations and where the package came from. After you approve it, it lives in the same process as your forum with no sandbox. The button is legally a button and emotionally a marriage.
 
-The [Module Catalog](https://pluxum.dev/plugins) lists the reviewed ones, and Admin reads from the same place. Competition is light. One afternoon makes you a leading developer.
+The [Module Catalog](https://pluxum.dev/plugins) lists them, and Admin reads from the same place. Nobody reads the code for you. The ones that caused trouble get flagged, and no flag only means no trouble yet. Competition is light. One afternoon makes you a leading developer.
 
 ## What's in the box
 

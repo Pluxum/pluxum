@@ -10,15 +10,10 @@ import { modulePath } from '../../lib/admin-modules'
 export function MarketMarks({
 	entry,
 }: {
-	entry: Pick<MarketEntry, 'reviewed' | 'advisory'> & Partial<Pick<MarketEntry, 'deprecated'>>
+	entry: Pick<MarketEntry, 'advisory'> & Partial<Pick<MarketEntry, 'deprecated'>>
 }) {
 	return (
 		<>
-			{entry.reviewed && (
-				<Tag tone="success">
-					<Trans>已审核</Trans>
-				</Tag>
-			)}
 			{entry.advisory !== null && <AdvisoryTag level={entry.advisory} />}
 			{typeof entry.deprecated === 'string' && (
 				<Tag tone="warning">

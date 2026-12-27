@@ -103,11 +103,6 @@ export default function PublicMarketPluginRoute({ loaderData }: Route.ComponentP
 							)}
 							<div className="text-ink-weak flex flex-wrap items-center gap-2.5 text-meta">
 								<span>v{version}</span>
-								{!plugin.reviewed && (
-									<Tag>
-										<Trans>未经人工审核</Trans>
-									</Tag>
-								)}
 								<MarketMarks entry={plugin} />
 								{plugin.hasBrowserCode && (
 									<Tag icon={CodeXml}>

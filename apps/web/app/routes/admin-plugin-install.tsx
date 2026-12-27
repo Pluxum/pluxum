@@ -273,11 +273,6 @@ function ReviewDetails({
 							? `v${review.version}`
 							: `v${review.installedVersion} → v${review.version}`}
 					</Tag>
-					{review.marketReviewed && (
-						<Tag tone="success">
-							<Trans>已审核</Trans>
-						</Tag>
-					)}
 				</div>
 				<dl className="grid grid-cols-2 gap-x-4 gap-y-3 sm:grid-cols-4">
 					<Fact label={<Trans>npm 包</Trans>}>
