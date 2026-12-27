@@ -18,6 +18,7 @@ export default defineConfig({
 	],
 	test: {
 		environment: 'happy-dom',
+		maxWorkers: '100%',
 		include: ['tests/**/*.test.{ts,tsx}'],
 		passWithNoTests: false,
 	},
