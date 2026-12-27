@@ -28,7 +28,7 @@ const INK_WEAK = '#D8DEE9'
 const MUTED = '#4C566A'
 const ACCENT = '#88C0D0'
 
-// The brand mark (docs/brand/lockup-on-dark.svg), light disc on the dark card.
+// The brand mark (.github/assets/lockup-on-dark.svg), light disc on the dark card.
 const MARK_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" fill="none"><rect width="128" height="128" rx="64" fill="#ECEFF4"/><rect x="30.875" y="37.75" width="66.25" height="11.25" rx="5.625" fill="url(#a)"/><rect x="45.25" y="58.375" width="42.5" height="11.25" rx="5.625" fill="url(#b)" fill-opacity="0.95"/><rect x="45.25" y="79" width="27.5" height="11.25" rx="5.625" fill="url(#c)" fill-opacity="0.9"/><defs><linearGradient id="a" x1="30.875" y1="0" x2="97.125" y2="0" gradientUnits="userSpaceOnUse"><stop stop-color="#3B4252"/><stop offset="1" stop-color="#5E81AC"/></linearGradient><linearGradient id="b" x1="45.25" y1="0" x2="87.75" y2="0" gradientUnits="userSpaceOnUse"><stop stop-color="#5E81AC"/><stop offset="1" stop-color="#81A1C1"/></linearGradient><linearGradient id="c" x1="45.25" y1="0" x2="72.75" y2="0" gradientUnits="userSpaceOnUse"><stop stop-color="#81A1C1"/><stop offset="1" stop-color="#88C0D0"/></linearGradient></defs></svg>`
 const MARK_SRC = `data:image/svg+xml;base64,${Buffer.from(MARK_SVG).toString('base64')}`
 

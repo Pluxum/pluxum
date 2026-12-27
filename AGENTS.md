@@ -16,14 +16,22 @@
 - `mise.toml` 管理工具版本（Node 24、pnpm 11）和开发环境变量。工具链是原版 Vite 8、Vitest、tsdown、Oxlint、Oxfmt，命令都走根 `package.json` 的 pnpm 脚本；构建顺序由 `pnpm -r` 按依赖拓扑决定，没有额外的任务编排工具，也没有 Git 钩子。
 - 首次准备：`mise trust`、`mise install`、`pnpm install`。
 - 本地开发基础设施：`docker compose -f compose.dev.yaml up -d`（PostgreSQL 19 `:5433` 与 Valkey `:6380`）。
-- 开发服务：`pnpm dev` 在前台启动单进程 `apps/web`（`:3000`）。生产部署走 Docker（`Dockerfile` / `compose.yaml`，见 `docs/deploy.md`）。
+- 开发服务：`pnpm dev` 在前台启动单进程 `apps/web`（`:3000`）。生产部署走 Docker（`Dockerfile` / `compose.yaml`，见 <https://pluxum.dev/docs/guide/deploy>）。
 - 检查与构建：
   - `pnpm run fix`：格式化并修复 lint 问题，提交前运行。格式不在 CI 里检查。
   - `pnpm run lint`：Oxlint（含类型检查与 `@pluxum/sdk/oxlint` 跨插件隔离规则）。
   - `pnpm run build`：按依赖顺序编译全部 `packages/*` 与 `plugins/*`，最后执行 `apps/web` 的 `react-router build`。
   - `pnpm run test`：根级 `vitest run` 单一全局 worker 池并发执行各包测试；需要先 `pnpm run build`（测试会加载依赖包的 `dist`）。
   - `pnpm run verify`（PR CI 同样运行它）：依次执行 `build`、`lint`、`test`。
-  - 插件编写指南见 `docs/plugins.md`。
+  - 插件（界面上叫“模块”）编写指南见 <https://pluxum.dev/docs/plugins>。文档站源码在 `Pluxum/docs` 仓库，本仓库不再放 `docs/`。
+
+## 界面文案（Lingui）
+
+- 源语言是简体中文，原文即消息 ID。支持的语言只在 `packages/domain/src/locales.ts` 的 `LOCALES` 定义。
+- 改了文案：`pnpm --dir apps/web i18n:extract`，补全 `apps/web/app/locales/en.po`，再跑 `pnpm --dir apps/web i18n:check`，提交 `.po`。
+- 写整句，不拼接片段；同词异义用 `context`；模块级常量用 `msg`；先把成员表达式赋给局部变量再插值，占位符才有名字。
+- SSR 每次渲染单独建 `I18n`，服务端不要用全局 `i18n` 单例。
+- 英文用美式拼写和 sentence case。固定译法：插件 Module、扩展（后台分组/插槽）Extensions、主题（帖子）Thread、话题 Topic、登录/退出/注册 Sign in/Sign out/Sign up、有用 Helpful、楼层 `#{n}`、下架 Unlist、弹幕条 Live ticker。
 
 ## 约束
 

@@ -1,27 +1,59 @@
 <h1>
   <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="docs/brand/lockup-on-dark.svg">
-    <img src="docs/brand/lockup-on-light.svg" alt="Pluxum" height="64">
+    <source media="(prefers-color-scheme: dark)" srcset=".github/assets/lockup-on-dark.svg">
+    <img src=".github/assets/lockup-on-light.svg" alt="Pluxum" height="64">
   </picture>
 </h1>
+
+English | [简体中文](./README.zh-CN.md)
+
+[Website](https://pluxum.dev) | [Docs](https://pluxum.dev/docs) | [Module Catalog](https://pluxum.dev/plugins)
 
 > [!WARNING]
 > Most of this code was written by AI. It was very confident about it.
 
-A modular, plugin-first forum powered by NodeJS.
+Yet another forum. The world was not short of them.
 
-## What you get
+This one is self-hosted, runs as one Node.js process next to PostgreSQL and Valkey, and is built out of modules.
 
-- **Threads & notes** — Categories, topic threads, short notes, floor replies, pin/lock/move.
-- **Writing & reading** — Markdown or rich text, synced drafts, edit history, full-text search (with Chinese segmentation), Atom feeds, command palette, themes, mobile-friendly, installable as an app.
-- **Accounts** — Email/password out of the box or any OIDC provider. Roles, avatars, attachments.
-- **Social** — DMs, small group chats, reactions, follows, mentions, accepted answers, bounties, reports, ActivityPub, and in-app/email/push notifications.
-- **Admin** — Built-in admin panel for branding, categories, users, plugin configuration and permissions.
-- **i18n** — Chinese and English, extendable in future ig.
+## Modules
+
+Built-in features are modules, on the same API as yours. The code still says `plugin` everywhere, because renaming all of it sounded like work.
+
+Install one from Admin while the forum is running. No rebuild, and no `npm install` on your server. Before you approve it, you get its declared capabilities, its SQL migrations and where the package came from. After you approve it, it lives in the same process as your forum with no sandbox. The button is legally a button and emotionally a marriage.
+
+The [Module Catalog](https://pluxum.dev/plugins) lists the reviewed ones, and Admin reads from the same place. Competition is light. One afternoon makes you a leading developer.
+
+## What's in the box
+
+- **Threads and short notes**: boards, floor replies, pin, lock, move. Also polls, wiki floors, live threads, scheduled posts, time capsules, and treehole aliases for things you would rather not sign.
+- **Writing and reading**: Markdown or rich text, synced drafts, edit history, full-text search that understands Chinese, Atom feeds, command palette, themes, installable on your phone.
+- **Accounts**: email and password, or any OIDC provider. Roles, avatars, attachments, trust levels.
+- **People**: DMs, small group chats, reactions, follows, mentions, accepted answers, bounties, ActivityPub, and in-app, email and push notifications.
+- **Moderation**: reports, a review queue, word filter, bans, audit log. For the friends you invited.
+- **Bots**: AI accounts, access tokens, webhooks and an MCP server, so the forum stays busy after the humans leave.
+- **Languages**: Chinese and English. More are possible in the sense that exercise is also possible.
 
 ## Self-hosting
 
-One image, one compose file. See [docs/deploy.md](docs/deploy.md).
+You need Linux with Docker Compose, and a domain with HTTPS.
+
+```sh
+mkdir pluxum && cd pluxum
+curl -fsSLO https://raw.githubusercontent.com/Pluxum/pluxum/main/compose.yaml
+curl -fsSL https://raw.githubusercontent.com/Pluxum/pluxum/main/.env.example -o .env
+# set PLUXUM_DOMAIN and POSTGRES_PASSWORD in .env
+docker compose --profile caddy up -d
+```
+
+The one step requiring thought is not typing `123456` as the password. Reverse proxies, backups and upgrades are in the [deployment guide](https://pluxum.dev/docs/guide/deploy).
+
+## Docs
+
+- [Self-hosting](https://pluxum.dev/docs/guide): deploy, storage, security
+- [Writing a module](https://pluxum.dev/docs/plugins): from `definePlugin` to the catalog
+- [Reference](https://pluxum.dev/docs/reference): shared modules, i18n, running your own catalog
+- [AGENTS.md](./AGENTS.md): architecture and repo rules, addressed to the AI that will probably read them for you
 
 ## Dev
 
@@ -32,15 +64,12 @@ pnpm install
 pnpm dev
 ```
 
-Runs on `:3000`. `pnpm run verify` runs the checks CI runs; `pnpm run fix` formats.
+Runs on `:3000`. `pnpm run verify` does what CI does, and `pnpm run fix` formats.
 
 ## Quality assurance
 
-<img src="docs/works-on-my-machine.jpg" alt="Works on my machine" width="180">
+<img src=".github/assets/works-on-my-machine.jpg" alt="Works on my machine" width="180">
 
-## More
+## License
 
-- [AGENTS.md](./AGENTS.md) — Architecture, toolchain, and rules
-- [docs/deploy.md](docs/deploy.md) — Deployment & backups
-- [docs/i18n.md](docs/i18n.md) — Strings, errors, and languages
-- [docs/plugins.md](docs/plugins.md) — Writing plugins
+The app, runtime and built-in modules are [AGPL-3.0](./LICENSE). `@pluxum/domain`, `@pluxum/sdk` and `@pluxum/ui` are MIT, so your module can be whatever you like. Your taste is not covered by either.
