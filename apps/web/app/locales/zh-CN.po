@@ -322,6 +322,10 @@ msgstr "{minutes} 分钟"
 msgid "{name}：{excerpt}"
 msgstr "{name}：{excerpt}"
 
+#: app/components/admin/fields.tsx
+msgid "{name}（{count}）"
+msgstr "{name}（{count}）"
+
 #: app/components/admin/theme-field.tsx
 msgid "{name}（{mode}）"
 msgstr "{name}（{mode}）"
@@ -445,6 +449,10 @@ msgstr "{siteName} 首页"
 msgid "{size}，{files} 个文件"
 msgstr "{size}，{files} 个文件"
 
+#: ../../plugins/posts/src/weather/web/weather.tsx
+msgid "{text}，{fact}"
+msgstr "{text}，{fact}"
+
 #: app/components/palette/command-palette.tsx
 #: app/routes/home.tsx
 #: app/routes/user.tsx
@@ -461,6 +469,10 @@ msgstr "{threads} 主题"
 #: ../../plugins/posts/src/tags/web/hot-tags.tsx
 msgid "{threads} 帖"
 msgstr "{threads} 帖"
+
+#: app/routes/home.tsx
+msgid "{threadsLabel}，{postsLabel}"
+msgstr "{threadsLabel}，{postsLabel}"
 
 #: app/routes/admin-users.tsx
 msgid "{total} 人"
@@ -4270,7 +4282,11 @@ msgstr "悬赏进行中"
 #: app/lib/roles.ts
 #: app/routes/admin-role.tsx
 #: app/routes/admin.tsx
+msgid "成员"
+msgstr "成员"
+
 #: app/routes/home.tsx
+msgctxt "statistic"
 msgid "成员"
 msgstr "成员"
 

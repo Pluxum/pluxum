@@ -151,7 +151,7 @@ export function WeatherBadge({ categoryId }: Readonly<{ categoryId: string }>) {
 }
 
 function WeatherIcon({ weather }: { weather: Weather }) {
-	const { i18n } = useLingui()
+	const { i18n, t } = useLingui()
 	const { icon: Icon, chip, label: labelMessage } = LEVELS[weather.level]
 	const label = i18n._(labelMessage)
 	const detail = useDetail(weather)
@@ -159,7 +159,7 @@ function WeatherIcon({ weather }: { weather: Weather }) {
 		<span
 			role="img"
 			aria-label={label}
-			title={[label, ...detail].join('，')}
+			title={detail.reduce((text, fact) => t`${text}，${fact}`, label)}
 			className={`inline-flex size-5 shrink-0 items-center justify-center rounded-[2px] ${chip}`}
 		>
 			<Icon aria-hidden size={13} strokeWidth={weather.level === 'quiet' ? 1.75 : 2} />

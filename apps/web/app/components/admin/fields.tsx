@@ -1,5 +1,7 @@
 import type { AdminRolesDto, AdminUserDto, AdminUserPageDto } from '@pluxum/domain'
 import { ComboBox, Input, ListBox } from '@heroui/react'
+import type { I18n } from '@lingui/core'
+import { t as tm } from '@lingui/core/macro'
 import { useLingui } from '@lingui/react/macro'
 import { useDebouncedValue } from '@tanstack/react-pacer'
 import { keepPreviousData, useQuery } from '@tanstack/react-query'
@@ -90,8 +92,8 @@ export function UserPicker({
 	)
 }
 
-const withCount = (name: string, count: number | undefined) =>
-	count === undefined ? name : `${name}（${count}）`
+const withCount = (i18n: I18n, name: string, count: number | undefined) =>
+	count === undefined ? name : tm(i18n)`${name}（${count}）`
 
 /** The whole site or one category: where a grant or a role applies. */
 export function ScopeSelect({
@@ -118,10 +120,10 @@ export function ScopeSelect({
 			value={value ?? ''}
 			onChange={(event) => onChange(event.currentTarget.value || null)}
 		>
-			<option value="">{withCount(t`全站`, counts?.get(null))}</option>
+			<option value="">{withCount(i18n, t`全站`, counts?.get(null))}</option>
 			{categories.map((category) => (
 				<option key={category.id} value={category.id}>
-					{withCount(localizedCategoryName(category, i18n.locale), counts?.get(category.id))}
+					{withCount(i18n, localizedCategoryName(category, i18n.locale), counts?.get(category.id))}
 				</option>
 			))}
 		</NativeSelect>

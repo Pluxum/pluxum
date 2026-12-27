@@ -322,6 +322,10 @@ msgstr "{minutes, plural, one {# minuto} other {# minutos}}"
 msgid "{name}：{excerpt}"
 msgstr "{name}: {excerpt}"
 
+#: app/components/admin/fields.tsx
+msgid "{name}（{count}）"
+msgstr "{name} ({count})"
+
 #: app/components/admin/theme-field.tsx
 msgid "{name}（{mode}）"
 msgstr "{name} ({mode})"
@@ -445,6 +449,10 @@ msgstr "Página inicial de {siteName}"
 msgid "{size}，{files} 个文件"
 msgstr "{size}, {files, plural, one {# ficheiro} other {# ficheiros}}"
 
+#: ../../plugins/posts/src/weather/web/weather.tsx
+msgid "{text}，{fact}"
+msgstr "{text}, {fact}"
+
 #: app/components/palette/command-palette.tsx
 #: app/routes/home.tsx
 #: app/routes/user.tsx
@@ -461,6 +469,10 @@ msgstr "{threads, plural, one {# tópico} other {# tópicos}}"
 #: ../../plugins/posts/src/tags/web/hot-tags.tsx
 msgid "{threads} 帖"
 msgstr "{threads, plural, one {# publicação} other {# publicações}}"
+
+#: app/routes/home.tsx
+msgid "{threadsLabel}，{postsLabel}"
+msgstr "{threadsLabel}, {postsLabel}"
 
 #: app/routes/admin-users.tsx
 msgid "{total} 人"
@@ -4270,9 +4282,13 @@ msgstr "Recompensa ativa"
 #: app/lib/roles.ts
 #: app/routes/admin-role.tsx
 #: app/routes/admin.tsx
-#: app/routes/home.tsx
 msgid "成员"
 msgstr "Membro"
+
+#: app/routes/home.tsx
+msgctxt "statistic"
+msgid "成员"
+msgstr "Membros"
 
 #: app/lib/admin-catalog.ts
 msgid "成员关注"
