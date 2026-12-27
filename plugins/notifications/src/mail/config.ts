@@ -1,12 +1,6 @@
 import { LOCALES } from '@pluxum/domain'
 import { z } from 'zod'
-import {
-	DEFAULT_MAIL_LOCALE,
-	defaultTemplatesFor,
-	MAIL_LOCALES,
-	validTemplate,
-	type MailLocale,
-} from './templates.ts'
+import { defaultTemplatesFor, validTemplate, type MailLocale } from './templates.ts'
 
 const SITE_TOKEN = ['siteName'] as const
 const TITLE_TOKENS = ['siteName', 'title'] as const
@@ -176,14 +170,10 @@ export const ForumMailConfig = z.object({
 		title: '发件人名称',
 		description: '留空用站点名',
 	}),
-	defaultLocale: z
-		.enum(MAIL_LOCALES)
-		.default(DEFAULT_MAIL_LOCALE)
-		.meta({
-			title: '默认邮件语言',
-			'x-ui': { enumLabels: MAIL_LOCALE_LABELS },
-		}),
-	templates: z.object(templatesShape).prefault({}).meta({ title: '邮件模板' }),
+	templates: z
+		.object(templatesShape)
+		.prefault({})
+		.meta({ title: '邮件模板', 'x-ui': { widget: 'locales' } }),
 	// Legacy fields kept hidden so previously saved configs and callers continue to validate.
 	templatesZhCN: legacyTemplates('zh-CN'),
 	templatesEn: legacyTemplates('en'),

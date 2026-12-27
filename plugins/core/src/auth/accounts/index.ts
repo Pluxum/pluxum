@@ -58,7 +58,7 @@ type AccountMailCopy = Readonly<{
 }>
 
 const ACCOUNT_MAIL_COPY: Partial<Record<string, AccountMailCopy>> &
-	Record<'zh-CN' | 'en', AccountMailCopy> = {
+	Record<LocaleId, AccountMailCopy> = {
 	'zh-CN': {
 		resetSubject: (site) => `${site} 重设密码`,
 		resetText: (site, minutes, link) =>
@@ -113,6 +113,36 @@ const ACCOUNT_MAIL_COPY: Partial<Record<string, AccountMailCopy>> &
 		accountDeletedSubject: (site) => `${site}: account deleted`,
 		accountDeletedText: 'Your account has been deleted. This email can be used to sign up again.',
 		notYou: 'If this wasn’t you, contact an administrator immediately.',
+	},
+	'pt-PT': {
+		resetSubject: (site) => `Repor a sua palavra-passe em ${site}`,
+		resetText: (site, minutes, link) =>
+			[
+				`Foi pedida a reposição da palavra-passe da sua conta em ${site}. Abra esta ligação para definir uma nova palavra-passe (válida durante ${minutes} minutos):`,
+				'',
+				link,
+				'',
+				'Se não foi você, ignore este e-mail.',
+			].join('\n'),
+		verifySubject: (site) => `Confirme o seu e-mail em ${site}`,
+		verifyText: (site, hours, link) =>
+			[
+				`Abra esta ligação para confirmar o seu endereço de e-mail em ${site} (válida durante ${hours} horas):`,
+				'',
+				link,
+				'',
+				'Se não se registou, ignore este e-mail.',
+			].join('\n'),
+		passwordChangedSubject: (site) => `${site}: palavra-passe alterada`,
+		passwordChangedText:
+			'A sua palavra-passe foi alterada e a sessão foi terminada nos outros dispositivos.',
+		emailChangedSubject: (site) => `${site}: endereço de e-mail alterado`,
+		emailChangedText: (newEmail) =>
+			`O e-mail da sua conta é agora ${newEmail}. Não voltará a receber mensagens neste endereço.`,
+		accountDeletedSubject: (site) => `${site}: conta eliminada`,
+		accountDeletedText:
+			'A sua conta foi eliminada. Este e-mail pode ser usado para se registar novamente.',
+		notYou: 'Se não foi você, contacte um administrador de imediato.',
 	},
 }
 

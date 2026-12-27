@@ -1245,8 +1245,9 @@ export function TranslateAction({
 							}}
 							className="w-40"
 						>
-							<option value="zh-CN">{t`简体中文`}</option>
+							<option value="zh-CN">简体中文</option>
 							<option value="en">English</option>
+							<option value="pt-PT">Português</option>
 							<option value="ja">日本語</option>
 						</NativeSelect>
 						<Button

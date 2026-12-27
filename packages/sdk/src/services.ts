@@ -14,6 +14,7 @@ import type {
 	Principal,
 	RateBucket,
 	SiteDto,
+	ThemeColours,
 	ThreadKind,
 	UiSlot,
 	UserDto,
@@ -125,6 +126,45 @@ export type PaletteCommandContribution = Readonly<{
 	/** The contributor's ID, e.g. `forum-moderation`. */
 	id: string
 	commands: readonly PaletteCommandInput[]
+}>
+
+/** The roles every theme fills; status colours and veils default to the built-in ones. */
+export type ThemeColoursInput = Pick<
+	ThemeColours,
+	| 'page'
+	| 'sunken'
+	| 'panel'
+	| 'control'
+	| 'line'
+	| 'textFaint'
+	| 'textWeak'
+	| 'text'
+	| 'textStrong'
+	| 'accent'
+> &
+	Partial<ThemeColours>
+
+export type ThemeInput = Readonly<{
+	/** Lowercase words; unique on the forum (`nord`, `dusk`, `frost` and `sand` are taken). */
+	id: string
+	label: string
+	labelI18n?: LocalizedStrings
+	/** Picks the dark or light base of native controls and component defaults. */
+	dark: boolean
+	/** `#rrggbb`; `shadow` and `scrim` may add an alpha pair. Mail wears these too. */
+	colours: ThemeColoursInput
+	/**
+	 * Any CSS, loaded only while this theme is chosen, so it needs no scoping selector. It is not
+	 * held to the forum's markup staying the same between releases, and mail ignores it.
+	 */
+	css?: string
+}>
+
+/** Themes a plugin adds while it runs. Plain data, so it needs no frontend code of its own. */
+export type ThemeContribution = Readonly<{
+	/** The contributor's ID, e.g. `forum-moderation`. */
+	id: string
+	themes: readonly ThemeInput[]
 }>
 
 /** One node as a plugin declares it; `default` null (or absent) means nobody holds it unasked. */
@@ -445,6 +485,8 @@ export interface ForumService {
 	registerUserRemoval(contribution: UserRemovalContribution): () => void
 	registerFooterLinks(contribution: FooterLinkContribution): () => void
 	registerPaletteCommands(contribution: PaletteCommandContribution): () => void
+	/** Offers themes beside the built-in ones (plugin API 1.4). */
+	registerThemes(contribution: ThemeContribution): () => void
 }
 
 /** The `api` service: a plugin's own endpoints under `/api/forum/ext/<extId>/`. */

@@ -38,9 +38,8 @@ import { useLingui } from '@lingui/react/macro'
 
 import type { loader as rootLoader } from '../../root'
 import { parsePaletteQuery, rank } from '../../lib/palette'
-import { THEMES } from '../../lib/theme'
 import { useStageNavigate } from '../stage/stage'
-import { chooseTheme } from '../shell/theme-picker'
+import { chooseTheme, useThemes } from '../shell/theme-picker'
 import { withThemeReveal } from '../../lib/view-transition'
 import { isHttpHref } from '../../lib/footer'
 import { loginHref } from '../../lib/login'
@@ -178,6 +177,7 @@ function CommandPalette({
 	onClose: () => void
 }) {
 	const { t, i18n } = useLingui()
+	const themes = useThemes()
 	useBackToClose(isOpen, onClose)
 	const meta: MetaDto | null | undefined = useRouteLoaderData<typeof rootLoader>('root')?.meta
 	const navigate = useStageNavigate()
@@ -361,8 +361,9 @@ function CommandPalette({
 							} satisfies Item,
 						]
 					: []),
-			...THEMES.map((theme): Item => {
-				const themeName = theme.label
+			...themes.map((theme): Item => {
+				const themeName =
+					pickLocalizedString(theme.labelI18n, i18n.locale, theme.label) ?? theme.label
 				return {
 					id: `theme.${theme.id}`,
 					section: t`切换主题`,

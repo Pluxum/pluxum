@@ -31,8 +31,9 @@ export type * from './services.ts'
  *   the host never mounted or read.
  * - 1.3.0: `sudo` on a plugin definition, `ctx.onBeforeDisable`, and the `sudo`, `moduleSwitch`
  *   and `requires` config hints with the `boards` widget.
+ * - 1.4.0: `forum.registerThemes`, and the `theme` and `locales` config widgets.
  */
-export const PLUGIN_API_VERSION = '1.3.0'
+export const PLUGIN_API_VERSION = '1.4.0'
 
 export const PLUGIN_ID_RE: RegExp = /^[a-z][a-z0-9]*(?:-[a-z0-9]+)*$/
 
@@ -100,6 +101,10 @@ export type UiWidget =
 	| 'number'
 	| 'switch'
 	| 'locale-group'
+	/** Built-in and module themes by name; the field holds the theme ID. */
+	| 'theme'
+	/** An object keyed by language ID: only the languages the site offers are shown. */
+	| 'locales'
 	/** Boards picked by name; the field holds their slugs as a list, or as `a,b` in a string. */
 	| 'boards'
 

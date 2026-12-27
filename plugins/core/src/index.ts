@@ -22,6 +22,10 @@ import {
 	LOCALE_KEY_RE,
 	outranks as outranksIn,
 	pruneLocalizedMap,
+	LOCALE_IDS,
+	setSiteLocales,
+	siteLocales,
+	type ThemeDto,
 	type CategoryI18n,
 	type PermissionResolution,
 	type RoleDto,
@@ -85,6 +89,7 @@ import {
 	type FooterLinkContribution,
 	type ForumResult,
 	type PaletteCommandContribution,
+	type ThemeContribution,
 	type PermissionContribution,
 	type PluginDatabase,
 	type PostAdmitEvent,
@@ -184,6 +189,7 @@ import { BrandAssetStore, type BrandAsset, type BrandAssetMeta } from './brand.t
 import { ForumCoreConfig } from './config.ts'
 import { FooterLinkRegistry } from './footer.ts'
 import { PaletteCommandRegistry } from './palette.ts'
+import { ThemeRegistry } from './themes.ts'
 import {
 	NotificationChannelRegistry,
 	type NotificationChannelContribution,
@@ -829,6 +835,7 @@ export class ForumCorePlugin extends definePlugin({
 	private readonly uiSlotContributions = new UiSlotRegistry()
 	private readonly footerLinks = new FooterLinkRegistry()
 	private readonly paletteCommands = new PaletteCommandRegistry()
+	private readonly themeRegistry = new ThemeRegistry()
 	private readonly postHooks = new PostHookRegistry()
 	private readonly notificationChannels = new NotificationChannelRegistry()
 	private readonly userRemovals = new UserRemovalRegistry()
@@ -877,9 +884,19 @@ export class ForumCorePlugin extends definePlugin({
 		this.roleStore = store
 		// A stopping core answers its long polls rather than leaving them to time out.
 		this.ctx.onDispose(() => this.bus.close())
-		// Site and footer settings are read per request; a saved change applies as is.
-		this.ctx.onConfigChange(() => {})
+		// Site and footer settings are read per request; a saved change applies as is. Languages
+		// are also read by code that has no forum at hand, so they are published on every change.
+		this.publishSiteLocales(this.ctx.config)
+		this.ctx.onConfigChange((config) => this.publishSiteLocales(config))
+		this.ctx.onDispose(() => setSiteLocales())
 		return forumApi(this)
+	}
+
+	private publishSiteLocales({ site }: ForumCoreConfig): void {
+		setSiteLocales({
+			defaultLocale: site.defaultLocale,
+			locales: LOCALE_IDS.filter((id) => site.languages[id]),
+		})
 	}
 
 	// ── Permissions ─────────────────────────────────────────────────────────────────────────
@@ -1293,13 +1310,36 @@ export class ForumCorePlugin extends definePlugin({
 		return this.paletteCommands.list(principal, (node) => this.can(principal, node))
 	}
 
-	/** The site's name, blurbs and default theme from config, and the uploaded brand images. */
+	/**
+	 * Offers themes while the contributor runs. The returned disposer must be handed to the
+	 * contributor's `ctx.onDispose`. Throws on an invalid or taken ID and on a malformed colour.
+	 */
+	registerThemes(contribution: ThemeContribution): () => void {
+		return this.themeRegistry.register(contribution)
+	}
+
+	/** The themes running plugins add to the built-in ones. */
+	themes(): ThemeDto[] {
+		return this.themeRegistry.list()
+	}
+
+	themeCss(themeId: string): string | null {
+		return this.themeRegistry.css(themeId)
+	}
+
+	/** The site's name, blurbs, languages and default theme from config, and the brand images. */
 	site(): SiteDto {
 		const brand = this.brand
-		const { i18n: rawI18n, ...rest } = this.ctx.config.site
+		const {
+			i18n: rawI18n,
+			languages: _languages,
+			defaultLocale: _default,
+			...rest
+		} = this.ctx.config.site
 		const i18n = pruneLocalizedMap(rawI18n)
 		return {
 			...rest,
+			...siteLocales(),
 			...(i18n === undefined ? {} : { i18n }),
 			brand: {
 				logo: brand?.url('logo') ?? null,

@@ -36,7 +36,7 @@ import type { Route } from './+types/root'
 import 'lenis/dist/lenis.css'
 import './app.css'
 import { Shell } from './components/shell/shell'
-import { useTheme } from './components/shell/theme-picker'
+import { useTheme, useThemes } from './components/shell/theme-picker'
 import { DockProvider } from './components/dock/composer-dock'
 import { HoverCards } from './components/hover/hover-cards'
 import { PostLinks } from './components/forum/post-links'
@@ -70,11 +70,18 @@ import { installedPluginAssets } from './lib/installed-plugins.server'
 import { loadWebPlugins } from './lib/web-plugins'
 import { pluxumServerContext } from './server-context'
 import { loadMessages } from './lib/i18n.server'
+import { setSiteLocales } from '@pluxum/domain'
 import { DEFAULT_LOCALE, localeFromRequest } from './lib/locale'
 import { rememberTimeZone, timeZoneFromRequest, useTimeZone } from './lib/timezone'
 import { useDraft } from './lib/drafts'
 import { railFromRequest } from './lib/rail'
-import { isDarkTheme, themeFromRequest, themePageColor } from './lib/theme'
+import {
+	availableThemes,
+	isDarkTheme,
+	themeFromRequest,
+	themePageColor,
+	themeSheet,
+} from './lib/theme'
 import { setFetchI18n } from './lib/resilient-fetch'
 import { appHotkeys, platformFromRequest } from './lib/hotkeys'
 import { createQueryClient } from './lib/query'
@@ -118,7 +125,11 @@ export async function loader({ request, context }: Route.LoaderArgs) {
 		// The whole catalog rides along with the document, so the browser hydrates in the same
 		// language the server rendered. Switching language revalidates this loader.
 		messages: await loadMessages(locale),
-		theme: themeFromRequest(request, forumMeta?.site.defaultTheme),
+		theme: themeFromRequest(
+			request,
+			forumMeta?.site.defaultTheme,
+			availableThemes(forumMeta?.themes),
+		),
 		rail: railFromRequest(request),
 		focusReading: focusFromRequest(request),
 		sideFolded: sideFoldFromRequest(request),
@@ -152,10 +163,15 @@ function hasSocialImage(handle: unknown): boolean {
 export function Layout({ children }: { children: React.ReactNode }) {
 	const timeZone = useTimeZone()
 	const theme = useTheme()
+	const themes = useThemes()
 	// Routes' own meta() replaces the root's, so the site-wide social card is written here.
 	const root = useRouteLoaderData<typeof loader>('root')
 	const origin = root?.origin
 	const site = siteOf(root)
+	// Components read the site's languages from the domain package, so set them before any renders.
+	if (root?.meta) setSiteLocales(root.meta.site)
+	const addedThemes = root?.meta?.themes ?? []
+	const themeCss = themes.find((choice) => choice.id === theme)?.css
 	// A route whose handle says `socialImage` writes its own og:image while cards are served.
 	const matches = useMatches()
 	const ownImage =
@@ -168,7 +184,11 @@ export function Layout({ children }: { children: React.ReactNode }) {
 	useEffect(() => setFetchI18n(i18n), [i18n])
 	return (
 		// HeroUI picks its light or dark base from the class; app.css maps every colour from data-theme.
-		<html lang={locale} data-theme={theme} className={isDarkTheme(theme) ? 'dark' : 'light'}>
+		<html
+			lang={locale}
+			data-theme={theme}
+			className={isDarkTheme(theme, themes) ? 'dark' : 'light'}
+		>
 			<head>
 				<meta charSet="utf-8" />
 				<meta name="viewport" content="width=device-width, initial-scale=1" />
@@ -195,7 +215,7 @@ export function Layout({ children }: { children: React.ReactNode }) {
 				)}
 				<link rel="alternate" type="application/atom+xml" href="/feed.xml" title={site.name} />
 				<link rel="manifest" href="/manifest.webmanifest" />
-				<meta name="theme-color" content={themePageColor(theme)} />
+				<meta name="theme-color" content={themePageColor(theme, themes)} />
 				<meta name="twitter:card" content="summary_large_image" />
 				<Meta />
 				<Links />
@@ -206,6 +226,9 @@ export function Layout({ children }: { children: React.ReactNode }) {
 				{plugins?.styles.map((href) => (
 					<link key={href} rel="stylesheet" href={href} />
 				))}
+				{/* Last, so a module theme's rules win over the forum's. */}
+				{addedThemes.length > 0 && <style>{themeSheet(addedThemes)}</style>}
+				{typeof themeCss === 'string' && <link key={themeCss} rel="stylesheet" href={themeCss} />}
 			</head>
 			<body>
 				<I18nProvider i18n={i18n}>

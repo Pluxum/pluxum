@@ -8,6 +8,7 @@ import {
 	pickLocalizedFields,
 	pickLocalizedString,
 	PLACEHOLDER_KINDS,
+	siteLocales,
 	type NoticeKey,
 	type NoticeParams,
 } from '@pluxum/domain'
@@ -137,7 +138,9 @@ function projectFooter(locale: string, footer: Record<string, unknown>): void {
 		for (const group of groups) {
 			if (!isRecord(group)) continue
 			if (typeof group.title === 'string' && isLocalizedStrings(group.titleI18n)) {
-				group.title = pickLocalizedString(group.titleI18n, locale, group.title) ?? group.title
+				group.title =
+					pickLocalizedString(group.titleI18n, locale, group.title, siteLocales().defaultLocale) ??
+					group.title
 			}
 			if (Array.isArray(group.links)) {
 				for (const link of group.links) {
@@ -146,7 +149,13 @@ function projectFooter(locale: string, footer: Record<string, unknown>): void {
 						typeof link.label === 'string' &&
 						isLocalizedStrings(link.labelI18n)
 					) {
-						link.label = pickLocalizedString(link.labelI18n, locale, link.label) ?? link.label
+						link.label =
+							pickLocalizedString(
+								link.labelI18n,
+								locale,
+								link.label,
+								siteLocales().defaultLocale,
+							) ?? link.label
 					}
 				}
 			}
@@ -156,7 +165,9 @@ function projectFooter(locale: string, footer: Record<string, unknown>): void {
 	if (Array.isArray(icons)) {
 		for (const icon of icons) {
 			if (isRecord(icon) && typeof icon.label === 'string' && isLocalizedStrings(icon.labelI18n)) {
-				icon.label = pickLocalizedString(icon.labelI18n, locale, icon.label) ?? icon.label
+				icon.label =
+					pickLocalizedString(icon.labelI18n, locale, icon.label, siteLocales().defaultLocale) ??
+					icon.label
 			}
 		}
 	}
@@ -174,7 +185,7 @@ function projectFooter(locale: string, footer: Record<string, unknown>): void {
 				const value = list[index]
 				if (typeof value === 'string' && value.trim() !== '') perIndex[key] = value
 			}
-			return pickLocalizedString(perIndex, locale, note) ?? note
+			return pickLocalizedString(perIndex, locale, note, siteLocales().defaultLocale) ?? note
 		})
 	}
 }
@@ -229,7 +240,9 @@ function projectContentFields(locale: string, body: Record<string, unknown>): vo
 	// Meta.auth.providerLabel
 	if ('providerLabel' in body && isLocalizedStrings(body.providerLabelI18n)) {
 		const fallback = typeof body.providerLabel === 'string' ? body.providerLabel : undefined
-		body.providerLabel = pickLocalizedString(body.providerLabelI18n, locale, fallback) ?? null
+		body.providerLabel =
+			pickLocalizedString(body.providerLabelI18n, locale, fallback, siteLocales().defaultLocale) ??
+			null
 	}
 }
 

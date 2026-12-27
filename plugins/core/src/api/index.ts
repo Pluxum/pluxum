@@ -294,6 +294,7 @@ export class ForumApiPlugin
 		app.get('/meta', async (c) => c.json(await this.meta(c.req.raw)))
 		app.get('/avatars/:file', (c) => this.serveDefaultAvatar(c.req.raw, c.req.param('file')))
 		app.get('/brand/:kind', (c) => this.serveBrandAsset(c.req.raw, c.req.param('kind')))
+		app.get('/themes/:id/style.css', (c) => this.serveThemeCss(c.req.raw, c.req.param('id')))
 		app.get('/palette', async (c) => c.json(core.paletteCommandsFor(await this.viewer(c.req.raw))))
 		app.get('/community', async (c) =>
 			c.json(await core.communityPulse(await this.viewer(c.req.raw))),
@@ -727,6 +728,21 @@ export class ForumApiPlugin
 		return new Response(asset.bytes, { status: 200, headers })
 	}
 
+	/** A module theme's stylesheet. The URL in `/meta` carries a hash of it, so it never changes. */
+	private serveThemeCss(request: Request, themeId: string): Response {
+		const css = this.forum.themeCss(themeId)
+		if (css === null) throw new ApiFailure(404, keyed('not_found', 'route.not_found'))
+		return new Response(css, {
+			headers: {
+				'content-type': 'text/css; charset=utf-8',
+				'x-content-type-options': 'nosniff',
+				'cache-control': new URL(request.url).searchParams.has('v')
+					? 'public, max-age=31536000, immutable'
+					: 'public, max-age=300, must-revalidate',
+			},
+		})
+	}
+
 	/** The default avatar `<user ID>.png`. It is drawn once and never changes, so it is cached for good. */
 	private async serveDefaultAvatar(request: Request, file: string): Promise<Response> {
 		const userId = /^(.+)\.png$/.exec(file)?.[1]
@@ -865,6 +881,7 @@ export class ForumApiPlugin
 			uiSlots: core.uiSlots(),
 			extensions: core.runningExtensions(),
 			replacements: core.replacements(),
+			themes: core.themes(),
 			site: core.site(),
 			footer: core.footer(),
 		}

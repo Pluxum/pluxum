@@ -322,6 +322,10 @@ msgstr "{minutes} 分钟"
 msgid "{name}：{excerpt}"
 msgstr "{name}：{excerpt}"
 
+#: app/components/admin/theme-field.tsx
+msgid "{name}（{mode}）"
+msgstr "{name}（{mode}）"
+
 #: ../../packages/ui/src/api-errors.ts
 msgid "{name}不能为空"
 msgstr "{name}不能为空"
@@ -627,14 +631,6 @@ msgstr "Bot 名称"
 msgid "Bot、Webhook 与 AI 辅助"
 msgstr "Bot、Webhook 与 AI 辅助"
 
-#: app/lib/config-schema-i18n.ts
-msgid "Dusk（暗）"
-msgstr "Dusk（暗）"
-
-#: app/lib/config-schema-i18n.ts
-msgid "Frost（亮）"
-msgstr "Frost（亮）"
-
 #: app/lib/admin-catalog.ts
 msgid "HTTP 入口与路由分发"
 msgstr "HTTP 入口与路由分发"
@@ -666,10 +662,6 @@ msgstr "Markdown 解析与消毒"
 #: ../../plugins/integrations/src/agents/web/agents/agents.tsx
 msgid "MCP Streamable HTTP 接口"
 msgstr "MCP Streamable HTTP 接口"
-
-#: app/lib/config-schema-i18n.ts
-msgid "Nord（暗）"
-msgstr "Nord（暗）"
 
 #: app/lib/plugin-install.ts
 msgid "npm 上没有这个包或版本"
@@ -720,10 +712,6 @@ msgstr "Redis 连接"
 #: app/routes/admin-ops.tsx
 msgid "Redis 连通性检查"
 msgstr "Redis 连通性检查"
-
-#: app/lib/config-schema-i18n.ts
-msgid "Sand（亮）"
-msgstr "Sand（亮）"
 
 #: app/lib/config-schema-i18n.ts
 msgid "SEO 摘要"
@@ -1257,6 +1245,7 @@ msgstr "事件"
 msgid "事件 Webhook"
 msgstr "事件 Webhook"
 
+#: app/components/admin/theme-field.tsx
 #: app/components/shell/theme-picker.tsx
 msgid "亮色"
 msgstr "亮色"
@@ -4109,6 +4098,10 @@ msgstr "开始翻译"
 msgid "开放"
 msgstr "开放"
 
+#: app/lib/config-schema-i18n.ts
+msgid "开放语言"
+msgstr "开放语言"
+
 #: app/routes/admin-ops.tsx
 msgid "异常"
 msgstr "异常"
@@ -5216,6 +5209,7 @@ msgstr "暂未上报"
 msgid "暂未接入"
 msgstr "暂未接入"
 
+#: app/components/admin/theme-field.tsx
 #: app/components/shell/theme-picker.tsx
 msgid "暗色"
 msgstr "暗色"
@@ -6972,10 +6966,6 @@ msgstr "筛选结果"
 #: app/routes/home.tsx
 msgid "简介"
 msgstr "简介"
-
-#: ../../plugins/integrations/src/agents/web/agents/agents.tsx
-msgid "简体中文"
-msgstr "简体中文"
 
 #: app/components/shell/mobile-nav-drawer.tsx
 #: app/components/shell/rail/rail.tsx
@@ -8869,5 +8859,9 @@ msgid "默认版主与管理员持有"
 msgstr "默认版主与管理员持有"
 
 #: app/lib/config-schema-i18n.ts
-msgid "默认邮件语言"
-msgstr "默认邮件语言"
+msgid "默认语言"
+msgstr "默认语言"
+
+#: app/lib/config-schema-i18n.ts
+msgid "默认语言始终开放"
+msgstr "默认语言始终开放"
