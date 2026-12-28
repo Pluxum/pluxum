@@ -16,6 +16,17 @@ on:
         required: true
         type: string
   workflow_dispatch:
+    inputs:
+      version:
+        description: Optional release version to publish (empty publishes edge)
+        required: false
+        default: ''
+        type: string
+      ref:
+        description: Optional git ref or SHA to build
+        required: false
+        default: ''
+        type: string
 
 permissions:
   contents: read
@@ -68,7 +79,7 @@ jobs:
           build-args: |
             PLUXUM_VERSION=${{ inputs.version || 'edge' }}
           labels: ${{ steps.meta.outputs.labels }}
-          outputs: type=image,name=${{ fromJSON(steps.meta.outputs.json).tags[0] }},push-by-digest=true,name-canonical=true,push=true
+          outputs: type=image,name=ghcr.io/pluxum/pluxum,push-by-digest=true,name-canonical=true,push=true
           cache-from: type=gha,scope=pluxum-build-${{ matrix.slug }}
           cache-to: type=gha,scope=pluxum-build-${{ matrix.slug }},mode=max
       - name: Export digest
