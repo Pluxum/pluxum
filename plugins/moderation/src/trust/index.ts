@@ -59,14 +59,13 @@ export const TRUST_PERMISSION_NODES: readonly PermissionNodeDef[] = Object.freez
 	{
 		node: 'trust.manage',
 		label: '管理信任等级',
-		description: '手动指定或重置成员的信任等级',
 		default: 'admin',
 		contextual: false,
 	},
 	{
 		node: 'trust.links',
 		label: '发送外部链接',
-		description: '发帖或编辑时携带外部 http(s) 链接（TL1 起自动解锁）',
+		description: 'TL1 起自动解锁',
 		default: 'admin',
 		contextual: false,
 	},

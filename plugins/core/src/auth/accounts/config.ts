@@ -10,7 +10,7 @@ export const ForumAccountsConfig = z.object({
 		.default(true)
 		.meta({
 			title: '启用邮箱密码账号',
-			description: '关闭后仅禁用邮箱登录/注册；请确保 OIDC 与非本地管理员可用',
+			description: '关闭前请确认外部登录和非本地管理员可用',
 			'x-ui': { widget: 'switch', moduleSwitch: true },
 		}),
 	registration: z
@@ -29,6 +29,14 @@ export const ForumAccountsConfig = z.object({
 			'x-ui': { control: 'select', enumLabels: { required: '需要', off: '不需要' } },
 		}),
 	passwordMin: z.number().int().min(8).max(64).default(8).meta({ title: '密码最短长度' }),
+	adminEmails: z
+		.array(z.string().trim().min(1).max(254))
+		.default([])
+		.meta({
+			title: '管理员邮箱',
+			description: '邮箱验证后自动授予管理员角色（留空且无 OIDC 管理员时，首次注册引导成为管理员）',
+			'x-ui': { itemLabel: '管理员邮箱', addLabel: '添加邮箱', sudo: true },
+		}),
 	resetMinutes: z
 		.number()
 		.int()

@@ -2,6 +2,7 @@ import { Trans, useLingui } from '@lingui/react/macro'
 import { Eye, EyeOff, Plus, Trash2 } from 'lucide-react'
 import { createContext, use, useCallback, useEffect, useId, useMemo, useRef, useState } from 'react'
 
+import { siteLocales } from '@pluxum/domain'
 import { Button, FormError, NativeSelect, Notice, Tag } from '@pluxum/ui'
 import {
 	cloneConfigValue,
@@ -15,6 +16,7 @@ import {
 } from '../../lib/admin-p4'
 import { localizeConfigSchema } from '../../lib/config-schema-i18n'
 import { BoardField, type BoardChoice } from './board-field'
+import { ThemeField } from './theme-field'
 import { Toggle } from './toggle'
 
 /** What a `boards` field picks from; without it the field is typed. */
@@ -144,6 +146,22 @@ function orderedEntries(schema: JsonSchemaProperty): Array<[string, JsonSchemaPr
 		const rb = rank.get(b) ?? Number.MAX_SAFE_INTEGER
 		return ra - rb
 	})
+}
+
+/**
+ * The entries of an object keyed by language that the site's open languages call for. Translations
+ * (`locale-group`) leave the default language out: the main fields hold it. Hidden entries keep
+ * their saved values.
+ */
+function openLocaleEntries(schema: JsonSchemaProperty): Array<[string, JsonSchemaProperty]> {
+	const entries = orderedEntries(schema)
+	const widget = schema['x-ui']?.widget
+	if (widget !== 'locale-group' && widget !== 'locales') return entries
+	const { defaultLocale, locales } = siteLocales()
+	const shown = new Set<string>(
+		widget === 'locales' ? locales : locales.filter((id) => id !== defaultLocale),
+	)
+	return entries.filter(([key]) => shown.has(key))
 }
 
 function buildBaseline(
@@ -633,6 +651,19 @@ function SchemaField({
 	const isConfigured = configuredSecrets.has(path) || configuredSecrets.has(name)
 	const boards = use(Boards)
 
+	if (schema['x-ui']?.widget === 'theme') {
+		return (
+			<ThemeField
+				fieldId={fieldId}
+				label={label}
+				value={value}
+				disabled={disabled}
+				error={error}
+				onChange={(next) => onChange(path, next)}
+			/>
+		)
+	}
+
 	if (schema['x-ui']?.widget === 'boards' && boards !== undefined) {
 		return (
 			<div className="col-span-full">
@@ -670,7 +701,9 @@ function SchemaField({
 		if (schema['x-ui']?.widget === 'locale-group') {
 			const objValue = isPlainObject(value) ? value : {}
 			const nestedRequired = new Set(schema.required ?? [])
-			const filledLocales = orderedEntries(schema).filter(([childKey]) => {
+			const translations = openLocaleEntries(schema)
+			if (translations.length === 0) return null
+			const filledLocales = translations.filter(([childKey]) => {
 				const entry = objValue[childKey]
 				if (typeof entry === 'string') return entry.trim() !== ''
 				if (Array.isArray(entry))
@@ -694,7 +727,7 @@ function SchemaField({
 						{schema.description && (
 							<p className="text-ink-faint col-span-full text-micro">{schema.description}</p>
 						)}
-						{orderedEntries(schema).map(([childKey, childSchema]) => {
+						{translations.map(([childKey, childSchema]) => {
 							const childPath = `${path}.${childKey}`
 							return (
 								<SchemaField
@@ -755,7 +788,7 @@ function SchemaField({
 				)}
 				{enabled ? (
 					<div className={FIELD_GRID}>
-						{orderedEntries(schema).map(([childKey, childSchema]) => {
+						{openLocaleEntries(schema).map(([childKey, childSchema]) => {
 							const childPath = `${path}.${childKey}`
 							return (
 								<SchemaField

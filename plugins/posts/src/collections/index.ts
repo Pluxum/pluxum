@@ -184,7 +184,6 @@ export class ForumCollectionsPlugin extends definePlugin({
 				{
 					node: 'collections.create',
 					label: '创建收藏夹',
-					description: '创建和管理自己的收藏夹',
 					default: 'member',
 					contextual: false,
 				},

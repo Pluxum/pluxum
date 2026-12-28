@@ -306,9 +306,7 @@ export function AdminSudoPanel({
 					/>
 				) : (
 					<p className="text-ink-weak text-meta">
-						<Trans>
-							当前账号需要通过 {oidcLabel} 完成验证，未保存的非密钥配置会尝试暂存并在返回后恢复。
-						</Trans>
+						<Trans>将跳转到 {oidcLabel} 验证，未保存的密钥需要重填。</Trans>
 					</p>
 				)}
 				{sudo.error && <span className="text-danger text-meta">{sudo.error}</span>}

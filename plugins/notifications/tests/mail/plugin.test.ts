@@ -185,8 +185,8 @@ describe('forum mail plugin', () => {
 		const recipient = await signUp('Recipient')
 		const asRecipient = client(harness, recipient.id)
 		await core.setContactEmail(recipient.id, 'recipient@example.com')
+		await harness.runtime.updateConfig('core', { site: { defaultLocale: 'en' } })
 		await configure({
-			defaultLocale: 'en',
 			templates: {
 				en: {
 					notificationSubject: '[{siteName}] {title}',

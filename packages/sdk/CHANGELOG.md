@@ -1,3 +1,42 @@
+## @pluxum/sdk@1.0.0-beta.2 (beta)
+
+### Pluxum 1.0 Beta 2
+
+- First-run initial administrator setup flow on `/login` and `/admin`, plus optional `FORUM_ADMIN_EMAILS` bootstrap.
+- Multi-arch (`linux/amd64` and `linux/arm64`) release container images and zero-config local evaluation stack (`compose.local.yaml`, allowing loopback `http://localhost` in production).
+- Plugin API 1.5.0: `auth.register` / `auth.login` slots, `forum.registerAuthGuard`, `robots` / `sitemap` raw ingress scopes, `api.publicOrigin`, and read-only forum listing helpers on `ForumService`.
+
+## @pluxum/sdk@1.0.0-beta.1 (beta)
+
+### Pluxum 1.0 Beta 1
+
+- English and Portuguese pages no longer mix in Chinese commas and parentheses.
+- The member count on the home page is plural in English and Portuguese.
+
+## @pluxum/sdk@1.0.0-beta.0 (beta)
+
+### Pluxum 1.0 Beta
+
+### Languages
+
+- European Portuguese is built in.
+- The site has a default language and a switch for each language. Board, role and site texts are written in the default language, with translations for the other open ones.
+- The mail module no longer has a default language of its own and follows the site's.
+
+### Themes
+
+- Modules can add colour themes, with any CSS, through `forum.registerThemes` (plugin API 1.4.0).
+
+### Admin and module catalog
+
+- The catalog no longer labels releases as reviewed; it flags only unsafe ones.
+- Audit entries are shorter: a module's entry shows its version and the confirmations that were given. Explanations that only repeated a title are gone.
+
+### For module authors
+
+- `@pluxum/domain` no longer exports `SECONDARY_LOCALES`; use `siteLocales()`.
+- `SiteDto.defaultTheme` is now any theme id, not one of the four built-in names.
+
 ## @pluxum/sdk@1.0.0-alpha.0 (alpha)
 
 ### Pluxum 1.0 Alpha

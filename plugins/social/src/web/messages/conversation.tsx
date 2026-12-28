@@ -474,7 +474,7 @@ function ReportMessageDialog({
 		>
 			<FormError message={error} />
 			<p className="text-ink-weak text-meta">
-				<Trans>仅提交这一条私信的内容与发送者供审核，版主无法查看会话中的其他消息。</Trans>
+				<Trans>版主只能看到这一条消息。</Trans>
 			</p>
 			<blockquote className="border-line bg-control text-ink max-h-28 overflow-y-auto rounded-[2px] border-l-2 px-2.5 py-1.5 text-meta break-words whitespace-pre-wrap">
 				<span className="text-ink-strong font-bold">{message.author.displayName}：</span>

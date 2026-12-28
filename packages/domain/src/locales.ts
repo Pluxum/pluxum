@@ -2,7 +2,7 @@
 // per-language settings (mail, digest, push), and admin forms, so the registry lives in one place.
 
 export type LocaleTier = 'core' | 'community'
-export type LocaleDateStyle = 'ymd' | 'mdy'
+export type LocaleDateStyle = 'ymd' | 'mdy' | 'dmy'
 export type LocaleDir = 'ltr' | 'rtl'
 
 export interface LocaleDef {
@@ -44,6 +44,16 @@ export const LOCALES = [
 		tier: 'core',
 		fallbacks: ['zh-CN'],
 	},
+	{
+		id: 'pt-PT',
+		label: 'Português',
+		short: 'PT',
+		intlTag: 'pt-PT',
+		dateStyle: 'dmy',
+		dir: 'ltr',
+		tier: 'core',
+		fallbacks: ['en', 'zh-CN'],
+	},
 ] as const satisfies readonly LocaleDef[]
 
 export type LocaleId = (typeof LOCALES)[number]['id']
@@ -56,16 +66,49 @@ export const LOCALE_IDS: readonly [LocaleId, ...LocaleId[]] = [
 	...LOCALES.slice(1).map((locale) => locale.id),
 ]
 
-export const SECONDARY_LOCALES: readonly (typeof LOCALES)[number][] = LOCALES.filter(
-	(locale) => locale.id !== DEFAULT_LOCALE,
-)
-
 export const CORE_LOCALES: readonly LocaleId[] = LOCALES.filter(
 	(locale) => locale.tier === 'core',
 ).map((locale) => locale.id)
 
 export function isLocaleId(value: unknown): value is LocaleId {
 	return LOCALES.some((locale) => locale.id === value)
+}
+
+/**
+ * The site's language settings (`/admin/site`). `defaultLocale` is what a visitor sees when
+ * neither their choice nor their browser names an enabled language, and the language the
+ * administrator writes board, role and site texts in. It is always among `locales`.
+ */
+export type SiteLocales = Readonly<{ defaultLocale: LocaleId; locales: readonly LocaleId[] }>
+
+// On `globalThis`: one process or page is one site, and installed plugins' web bundles may carry
+// their own copy of this module.
+const SITE_LOCALES = Symbol.for('pluxum.siteLocales')
+
+/** Sets the site's languages; without an argument, back to every language with `DEFAULT_LOCALE`. */
+export function setSiteLocales(settings?: Partial<SiteLocales>): void {
+	const defaultLocale = isLocaleId(settings?.defaultLocale)
+		? settings.defaultLocale
+		: DEFAULT_LOCALE
+	const wanted = settings?.locales ?? LOCALE_IDS
+	Reflect.set(globalThis, SITE_LOCALES, {
+		defaultLocale,
+		locales: LOCALE_IDS.filter((id) => id === defaultLocale || wanted.includes(id)),
+	} satisfies SiteLocales)
+}
+
+export function siteLocales(): SiteLocales {
+	const settings: unknown = Reflect.get(globalThis, SITE_LOCALES)
+	// oxlint-disable-next-line typescript/no-unsafe-type-assertion -- only setSiteLocales writes it
+	return (
+		(settings as SiteLocales | undefined) ?? { defaultLocale: DEFAULT_LOCALE, locales: LOCALE_IDS }
+	)
+}
+
+/** `value` when the site offers that language, else the site's default. */
+export function siteLocale(value: unknown): LocaleId {
+	const { defaultLocale, locales } = siteLocales()
+	return isLocaleId(value) && locales.includes(value) ? value : defaultLocale
 }
 
 /** Registry metadata for `locale`, defaulting to `DEFAULT_LOCALE` when unknown. */
@@ -174,14 +217,18 @@ function readCookieValue(header: string | null, name: string): string | null {
 	return null
 }
 
-/** Resolves the visitor's locale from request headers (cookie -> Accept-Language -> default). */
+/**
+ * The visitor's language among those the site offers: cookie, else Accept-Language, else the
+ * site's default.
+ */
 export function localeFromHeaders(
 	headers: Pick<Headers, 'get'>,
 	cookieName = 'forum_locale',
 ): LocaleId {
+	const { defaultLocale, locales } = siteLocales()
 	const value = readCookieValue(headers.get('cookie'), cookieName)
-	if (isLocaleId(value)) return value
-	return negotiateLocale(headers.get('accept-language') ?? '') ?? DEFAULT_LOCALE
+	if (isLocaleId(value) && locales.includes(value)) return value
+	return negotiateLocale(headers.get('accept-language') ?? '', locales) ?? defaultLocale
 }
 
 // ── Content i18n primitives ──────────────────────────────────────────────────────────────────
@@ -220,22 +267,35 @@ export function isLocalizedMap(value: unknown): value is LocalizedMap<Record<str
 	)
 }
 
-/** Returns non-empty trimmed string for `locale` along its fallback chain, or `fallback`. */
+/**
+ * Where to look for a translation of a text written in `baseLocale`: the locale itself, then its
+ * fallbacks up to `baseLocale`, where the base text takes over.
+ */
+function translationCandidates(locale: string, baseLocale: string): readonly string[] {
+	const chain = localeFallbackChain(locale)
+	const stopAt = chain.indexOf(baseLocale)
+	// An entry for the reader's own language wins even when it is the base language.
+	if (stopAt === 0) return [locale]
+	if (stopAt > 0) return chain.slice(0, stopAt)
+	// Chinese is no better a stand-in than the base text for a reader of another language.
+	return chain.filter((tag) => tag === locale || tag !== DEFAULT_LOCALE)
+}
+
+/**
+ * Returns non-empty trimmed string for `locale` along its fallback chain, or `fallback`.
+ * `baseLocale` is the language of `fallback`: `DEFAULT_LOCALE` for text written in code,
+ * the site's default language for text an administrator typed.
+ */
 export function pickLocalizedString(
 	map: LocalizedStrings | undefined,
 	locale: string,
 	fallback?: string,
+	baseLocale: string = DEFAULT_LOCALE,
 ): string | undefined {
 	if (map === undefined) return fallback
-	if (fallback !== undefined && locale === DEFAULT_LOCALE) {
-		const own = map[DEFAULT_LOCALE]?.trim()
-		return own !== undefined && own !== '' ? own : fallback
-	}
-	for (const candidate of localeFallbackChain(locale)) {
-		if (fallback !== undefined && candidate === DEFAULT_LOCALE) {
-			const own = map[DEFAULT_LOCALE]?.trim()
-			return own !== undefined && own !== '' ? own : fallback
-		}
+	const candidates =
+		fallback === undefined ? localeFallbackChain(locale) : translationCandidates(locale, baseLocale)
+	for (const candidate of candidates) {
 		const value = map[candidate]?.trim()
 		if (value !== undefined && value !== '') return value
 	}
@@ -246,34 +306,17 @@ export function pickLocalizedString(
 }
 
 /**
- * Projects localized overrides from `i18n` onto `base` for `locale`.
- * Never replaces `DEFAULT_LOCALE` text with a secondary locale override (stops before `DEFAULT_LOCALE`
- * since `base` already holds the default-locale copy).
+ * Projects localized overrides from `i18n` onto `base` for `locale`. `base` is written in
+ * `baseLocale`, by default the site's default language.
  */
 export function pickLocalizedFields<K extends string>(
 	base: Readonly<Record<K, string>>,
 	i18n: LocalizedMap<Readonly<Record<K, string>>> | undefined,
 	locale: string,
+	baseLocale: string = siteLocales().defaultLocale,
 ): Readonly<Record<K, string>> {
 	if (i18n === undefined) return base
-	if (locale === DEFAULT_LOCALE) {
-		const own = i18n[DEFAULT_LOCALE]
-		if (own === undefined) return base
-		let changed = false
-		const out: Record<K, string> = { ...base }
-		for (const key in base) {
-			if (!Object.hasOwn(base, key)) continue
-			const override = own[key]?.trim()
-			if (override !== undefined && override !== '' && override !== base[key]) {
-				out[key] = override
-				changed = true
-			}
-		}
-		return changed ? out : base
-	}
-	const chain = localeFallbackChain(locale)
-	const stopAt = chain.indexOf(DEFAULT_LOCALE)
-	const candidates = stopAt === -1 ? chain : chain.slice(0, stopAt)
+	const candidates = translationCandidates(locale, baseLocale)
 	let changed = false
 	const out: Record<K, string> = { ...base }
 	for (const key in base) {

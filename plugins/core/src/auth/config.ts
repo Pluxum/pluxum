@@ -1,4 +1,4 @@
-import { SECONDARY_LOCALES } from '@pluxum/domain'
+import { LOCALES } from '@pluxum/domain'
 import { z } from 'zod'
 
 const LOOPBACK_HOSTS = new Set(['localhost', '127.0.0.1', '[::1]'])
@@ -62,7 +62,7 @@ const OidcSchema = z
 		buttonLabelI18n: z
 			.object(
 				Object.fromEntries(
-					SECONDARY_LOCALES.map((locale) => [
+					LOCALES.map((locale) => [
 						locale.id,
 						z.string().trim().max(40).default('').meta({ title: locale.label }),
 					]),

@@ -447,7 +447,18 @@ export class ForumAuthPlugin
 	): OidcClient | undefined {
 		const { oidc, publicOrigin } = config
 		if (publicOrigin?.startsWith('http://') && process.env.NODE_ENV === 'production') {
-			throw new Error('Pluxum Auth publicOrigin must be https:// when NODE_ENV is "production"')
+			let loopback = false
+			try {
+				const host = new URL(publicOrigin).hostname
+				loopback = host === 'localhost' || host === '127.0.0.1' || host === '[::1]'
+			} catch {
+				loopback = false
+			}
+			if (!loopback) {
+				throw new Error(
+					'Pluxum Auth publicOrigin must be https:// when NODE_ENV is "production" (except loopback http://localhost)',
+				)
+			}
 		}
 		const client = oidc && publicOrigin ? (current ?? new OidcClient(oidc)) : undefined
 		if (!client) {

@@ -2,7 +2,7 @@ import { useLingui } from '@lingui/react/macro'
 import { NativeSelect } from '@pluxum/ui'
 import { useRevalidator } from 'react-router'
 
-import { isLocaleId, LOCALES, localeCookie, type LocaleId } from '../../lib/locale'
+import { isLocaleId, localeCookie, openLocales, type LocaleId } from '../../lib/locale'
 
 function rememberLocale(id: LocaleId) {
 	// oxlint-disable-next-line unicorn/no-document-cookie -- the locale cookie is meant to be readable and writable here.
@@ -18,6 +18,7 @@ export function LocaleSwitcher({ className }: { className?: string }) {
 	const { t, i18n } = useLingui()
 	const revalidator = useRevalidator()
 	const current = isLocaleId(i18n.locale) ? i18n.locale : null
+	const open = openLocales()
 
 	function choose(id: LocaleId) {
 		if (id === current) return
@@ -25,7 +26,10 @@ export function LocaleSwitcher({ className }: { className?: string }) {
 		void revalidator.revalidate()
 	}
 
-	if (LOCALES.length > 3) {
+	// A site with one language has nothing to switch.
+	if (open.length < 2) return null
+
+	if (open.length > 3) {
 		return (
 			<div className={`text-meta flex items-center ${className ?? ''}`}>
 				<NativeSelect
@@ -37,7 +41,7 @@ export function LocaleSwitcher({ className }: { className?: string }) {
 					}}
 					className="h-6 py-0 text-meta"
 				>
-					{LOCALES.map((locale) => (
+					{open.map((locale) => (
 						<option key={locale.id} value={locale.id} lang={locale.id}>
 							{locale.label}
 						</option>
@@ -53,7 +57,7 @@ export function LocaleSwitcher({ className }: { className?: string }) {
 			aria-label={t`语言`}
 			className={`text-meta flex items-center gap-1 ${className ?? ''}`}
 		>
-			{LOCALES.map((locale) => {
+			{open.map((locale) => {
 				const selected = locale.id === current
 				return (
 					<button

@@ -3,7 +3,7 @@ import { existsSync, mkdirSync, readFileSync } from 'node:fs'
 import { dirname, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { serve } from '@hono/node-server'
-import { errorDetail, localeFromHeaders, pickLocalizedString } from '@pluxum/domain'
+import { errorDetail, localeFromHeaders, pickLocalizedString, siteLocales } from '@pluxum/domain'
 import {
 	ACTIVITYPUB_MIGRATIONS_DIR,
 	AGENTS_MIGRATIONS_DIR,
@@ -205,6 +205,17 @@ function readAuthBootstrapConfig(): Record<string, unknown> | undefined {
 	return Object.keys(out).length > 0 ? out : undefined
 }
 
+/** Seeds accounts config on first boot only; afterwards `pluxum.config` is the source of truth. */
+function readAccountsBootstrapConfig(): Record<string, unknown> | undefined {
+	const adminEmailsRaw = process.env.FORUM_ADMIN_EMAILS?.trim()
+	if (!adminEmailsRaw) return undefined
+	const adminEmails = adminEmailsRaw
+		.split(',')
+		.map((s) => s.trim())
+		.filter(Boolean)
+	return adminEmails.length > 0 ? { adminEmails } : undefined
+}
+
 /** Session cookie names written by the core auth plugin (`__Host-` over HTTPS, plain in dev). */
 const SESSION_COOKIE_NAMES = ['__Host-forum_session', 'forum_session'] as const
 
@@ -401,6 +412,7 @@ async function bootWebHost(): Promise<HostBootState> {
 						auth.providerLabelI18n(),
 						localeFromHeaders(request.headers),
 						auth.providerLabel() ?? undefined,
+						siteLocales().defaultLocale,
 					) ?? null,
 			}
 		},
@@ -537,7 +549,11 @@ async function bootWebHost(): Promise<HostBootState> {
 		['markdown', ForumMarkdownPlugin],
 		['cache', ForumCachePlugin],
 		['auth', ForumAuthPlugin, { initialConfig: readAuthBootstrapConfig(), rawRedisKeys: true }],
-		['accounts', ForumAccountsPlugin, { migrations: ACCOUNTS_MIGRATIONS_DIR }],
+		[
+			'accounts',
+			ForumAccountsPlugin,
+			{ migrations: ACCOUNTS_MIGRATIONS_DIR, initialConfig: readAccountsBootstrapConfig() },
+		],
 		['api', ForumApiPlugin],
 		['posts', ForumPostsPlugin, { migrations: POSTS_MIGRATIONS_DIR }],
 		['moderation', ForumModerationPlugin, { migrations: MODERATION_MIGRATIONS_DIR }],
@@ -728,7 +744,7 @@ function applySecurityHeaders(response: Response, request: Request, production: 
 		// Report-only until inline hydration scripts and third-party plugin assets are validated with nonces.
 		headers.set(
 			'Content-Security-Policy-Report-Only',
-			"default-src 'self'; script-src 'self' 'unsafe-inline' https://static.cloudflareinsights.com; style-src 'self' 'unsafe-inline'; img-src 'self' https: data: blob:; font-src 'self' data:; connect-src 'self' https://cloudflareinsights.com; frame-ancestors 'none'; object-src 'none'; base-uri 'self'",
+			"default-src 'self'; script-src 'self' 'unsafe-inline' https://static.cloudflareinsights.com https://challenges.cloudflare.com; style-src 'self' 'unsafe-inline'; img-src 'self' https: data: blob:; font-src 'self' data:; frame-src 'self' https://challenges.cloudflare.com; connect-src 'self' https://cloudflareinsights.com; frame-ancestors 'none'; object-src 'none'; base-uri 'self'",
 		)
 	}
 	if (production && isHttpsRequest(request)) {

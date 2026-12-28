@@ -120,11 +120,11 @@ describe('editing a post that has a draft', () => {
 			draft = { body: 'old change', base }
 			await open()
 			expect(box()?.value).toBe('current text')
-			expect(container.textContent).toContain('没有自动填入')
+			expect(container.textContent).toContain('未自动填入')
 
 			await press('填入那份修改')
 			expect(box()?.value).toBe('old change')
-			expect(container.textContent).not.toContain('没有自动填入')
+			expect(container.textContent).not.toContain('未自动填入')
 		},
 	)
 

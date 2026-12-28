@@ -1,4 +1,4 @@
-import { FOOTER_ICONS, pruneLocalizedStrings, SECONDARY_LOCALES } from '@pluxum/domain'
+import { FOOTER_ICONS, pruneLocalizedStrings, LOCALES } from '@pluxum/domain'
 import {
 	FOOTER_GROUP_MAX,
 	FOOTER_LABEL_MAX,
@@ -19,7 +19,7 @@ const localeStrings = (max: number) =>
 	z
 		.object(
 			Object.fromEntries(
-				SECONDARY_LOCALES.map((locale) => [
+				LOCALES.map((locale) => [
 					locale.id,
 					z.string().trim().max(max).default('').meta({ title: locale.label }),
 				]),
@@ -72,7 +72,7 @@ const FooterGroup = z.object({
 const notesI18nSchema = z
 	.object(
 		Object.fromEntries(
-			SECONDARY_LOCALES.map((locale) => [
+			LOCALES.map((locale) => [
 				locale.id,
 				z
 					.array(z.string().trim().max(FOOTER_NOTE_MAX))

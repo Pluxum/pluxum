@@ -760,3 +760,185 @@ describe('email verification', () => {
 		expect(enReset?.text).not.toContain('重设')
 	})
 })
+
+describe('initial admin bootstrap and adminEmails', () => {
+	it('reports needsInitialAdmin until the first account claims it, and refuses a second claim', async () => {
+		await using env = await boot()
+		const firstOptions = await env.send('/options', undefined)
+		expect(firstOptions.status).toBe(200)
+		expect(firstOptions.body).toMatchObject({ registration: true, needsInitialAdmin: true })
+
+		const first = await env.post('/register', {
+			email: 'founder@example.com',
+			password: 'founder password',
+			displayName: 'Founder',
+			claimInitialAdmin: true,
+		})
+		expect(first.status).toBe(201)
+		expect(first.body.initialAdmin).toBe(true)
+		const founderPrincipal = await env.core.principalOf(first.body.userId)
+		expect(founderPrincipal.roles).toContain('admin')
+
+		const afterOptions = await env.send('/options', undefined)
+		expect(afterOptions.body.needsInitialAdmin).toBe(false)
+
+		const second = await env.post('/register', {
+			email: 'second@example.com',
+			password: 'second password',
+			displayName: 'Second',
+			claimInitialAdmin: true,
+		})
+		expect(second.status).toBe(201)
+		expect(second.body.initialAdmin).toBeUndefined()
+		const secondPrincipal = await env.core.principalOf(second.body.userId)
+		expect(secondPrincipal.roles).not.toContain('admin')
+	})
+
+	it('disables initial admin claim when OIDC adminSubjects are configured', async () => {
+		await using env = await boot({}, (auth) => {
+			auth.setAdminSubjects(['oidc:boss'])
+		})
+		expect((await env.send('/options', undefined)).body.needsInitialAdmin).toBe(false)
+		const created = await env.post('/register', {
+			email: 'user@example.com',
+			password: 'user password',
+			displayName: 'User',
+			claimInitialAdmin: true,
+		})
+		expect(created.status).toBe(201)
+		expect(created.body.initialAdmin).toBeUndefined()
+		expect((await env.core.principalOf(created.body.userId)).roles).not.toContain('admin')
+	})
+
+	it('elevates configured adminEmails only once verified when mailer is active', async () => {
+		await using env = await boot({ adminEmails: ['Boss@Example.com'] })
+		expect((await env.send('/options', undefined)).body.needsInitialAdmin).toBe(false)
+
+		const mails: Array<{ to: string; text: string }> = []
+		env.auth.registerMailer({
+			canSend: () => true,
+			sendTransactional: (mail) => {
+				mails.push(mail)
+				return true
+			},
+		})
+
+		const created = await env.post('/register', {
+			email: 'boss@example.com',
+			password: 'boss password',
+			displayName: 'Boss',
+		})
+		expect(created.status).toBe(201)
+		// Not yet verified, so not admin yet!
+		expect((await env.core.principalOf(created.body.userId)).roles).not.toContain('admin')
+
+		const token = /verify-email\?token=([\w-]{43})/.exec(mails[0]?.text ?? '')?.[1] ?? ''
+		expect((await env.post('/verify', { token })).status).toBe(200)
+		expect((await env.core.principalOf(created.body.userId)).roles).toContain('admin')
+	})
+})
+
+describe('auth guards (plugin API 1.5)', () => {
+	it('runs check, rollbackRegister, afterRegister, and post-password verifyLogin hooks', async () => {
+		await using env = await boot()
+		const events: string[] = []
+		let requireCode = true
+
+		env.core.registerAuthGuard({
+			id: 'invite-test',
+			check: (ctx) => {
+				if (ctx.action !== 'register') return undefined
+				events.push(`invite.check:${ctx.fields.code ?? ''}`)
+				if (ctx.fields.code !== 'OPEN-SESAME') {
+					return { code: 'forbidden', message: 'Invalid invite code' }
+				}
+				return undefined
+			},
+			afterRegister: (ctx) => {
+				events.push(`invite.after:${ctx.userId}:${ctx.fields.code ?? ''}`)
+			},
+			rollbackRegister: (ctx) => {
+				events.push(`invite.rollback:${ctx.fields.code ?? ''}`)
+			},
+		})
+		env.core.registerAuthGuard({
+			id: 'captcha-test',
+			check: (ctx) => {
+				if (ctx.action === 'register' && ctx.fields.token !== 'good-token') {
+					return { code: 'invalid', message: 'Captcha required' }
+				}
+				return undefined
+			},
+		})
+		env.core.registerAuthGuard({
+			id: 'totp-test',
+			verifyLogin: (ctx) => {
+				events.push(`totp.verify:${ctx.userId}:${ctx.fields.code ?? ''}`)
+				if (requireCode && ctx.fields.code !== '123456') {
+					return { code: 'invalid', message: '2FA code required' }
+				}
+				return undefined
+			},
+		})
+
+		// First guard rejects immediately
+		const badInvite = await env.post('/register', {
+			email: 'u1@example.com',
+			password: 'password one',
+			displayName: 'U1',
+			ext: { 'invite-test': { code: 'WRONG' } },
+		})
+		expect(badInvite).toMatchObject({
+			status: 403,
+			body: { error: { message: 'Invalid invite code' } },
+		})
+
+		// First guard passes, second guard fails -> first guard rolls back!
+		const badCaptcha = await env.post('/register', {
+			email: 'u1@example.com',
+			password: 'password one',
+			displayName: 'U1',
+			ext: { 'invite-test': { code: 'OPEN-SESAME' }, 'captcha-test': { token: 'bad' } },
+		})
+		expect(badCaptcha).toMatchObject({
+			status: 422,
+			body: { error: { message: 'Captcha required' } },
+		})
+		expect(events).toContain('invite.rollback:OPEN-SESAME')
+
+		// Both guards pass -> account created & afterRegister runs
+		const okReg = await env.post('/register', {
+			email: 'u1@example.com',
+			password: 'password one',
+			displayName: 'U1',
+			ext: { 'invite-test': { code: 'OPEN-SESAME' }, 'captcha-test': { token: 'good-token' } },
+		})
+		expect(okReg.status).toBe(201)
+		expect(events).toContain(`invite.after:${okReg.body.userId}:OPEN-SESAME`)
+
+		// Wrong password does NOT trigger verifyLogin (prevents 2FA enumeration)
+		const beforeCount = events.filter((e) => e.startsWith('totp.verify:')).length
+		const wrongPw = await env.post('/login', { email: 'u1@example.com', password: 'wrong pw!' })
+		expect(wrongPw.status).toBe(422)
+		expect(events.filter((e) => e.startsWith('totp.verify:')).length).toBe(beforeCount)
+
+		// Right password without TOTP code -> rejected by verifyLogin
+		const missingTotp = await env.post('/login', {
+			email: 'u1@example.com',
+			password: 'password one',
+		})
+		expect(missingTotp).toMatchObject({
+			status: 422,
+			body: { error: { message: '2FA code required' } },
+		})
+
+		// Right password + valid TOTP code -> succeeds
+		const okLogin = await env.post('/login', {
+			email: 'u1@example.com',
+			password: 'password one',
+			ext: { 'totp-test': { code: '123456' } },
+		})
+		expect(okLogin.status).toBe(200)
+		requireCode = false
+	})
+})

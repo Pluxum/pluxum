@@ -2,8 +2,8 @@ import type { ForumApiService, ForumAuth, ForumResult } from '@pluxum/core'
 import {
 	DEFAULT_LOCALE,
 	failure,
-	isLocaleId,
 	LOCALE_IDS,
+	siteLocale,
 	localeFallbackChain,
 	pickLocalizedFields,
 	type ForumNotification,
@@ -46,9 +46,10 @@ const TTL_SECONDS = 24 * 3600
 export const PushLocale = z.enum(LOCALE_IDS)
 export type PushLocale = z.infer<typeof PushLocale>
 
-const PUSH_TEST_BODY: Partial<Record<string, string>> & Record<'zh-CN' | 'en', string> = {
+const PUSH_TEST_BODY: Partial<Record<string, string>> & Record<PushLocale, string> = {
 	'zh-CN': '通知已开启。',
 	en: 'Notifications are on.',
+	'pt-PT': 'As notificações estão ativadas.',
 }
 
 function pushTestBodyFor(locale: string): string {
@@ -305,7 +306,7 @@ export class ForumPushPlugin extends definePlugin({
 			.from(pushSubscriptions)
 			.where(and(eq(pushSubscriptions.endpoint, endpoint), eq(pushSubscriptions.userId, userId)))
 		if (row === undefined) return Result.err(failure('invalid', 'request.invalid'))
-		const locale: PushLocale = isLocaleId(row.locale) ? row.locale : DEFAULT_LOCALE
+		const locale: PushLocale = siteLocale(row.locale)
 		const siteInfo = this.forum.site()
 		const site = pickLocalizedFields(
 			{ name: siteInfo.name, tagline: siteInfo.tagline, description: siteInfo.description },
@@ -330,12 +331,7 @@ export class ForumPushPlugin extends definePlugin({
 		if (rows.length === 0) return
 		// Push services can be slow; the forum does not wait for them.
 		const job = Promise.allSettled(
-			rows.map((row) =>
-				this.sendTo(
-					row,
-					pushMessage(notification, isLocaleId(row.locale) ? row.locale : DEFAULT_LOCALE),
-				),
-			),
+			rows.map((row) => this.sendTo(row, pushMessage(notification, siteLocale(row.locale)))),
 		).then(() => undefined)
 		this.sending.add(job)
 		void job.finally(() => this.sending.delete(job))

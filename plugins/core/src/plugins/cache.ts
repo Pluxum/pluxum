@@ -12,7 +12,6 @@ const RENDERED_BYTES_MAX = 64 * 1024 * 1024
 export const ForumCacheConfig = z.object({
 	listingTtlSeconds: z.number().int().min(1).max(3600).default(60).meta({
 		title: '列表缓存时间（秒）',
-		description: '写入时自动失效',
 	}),
 	renderedEntries: z
 		.number()
@@ -21,8 +20,7 @@ export const ForumCacheConfig = z.object({
 		.max(100_000)
 		.default(2000)
 		.meta({
-			title: '渲染结果条数',
-			description: '进程内存缓存上限',
+			title: '渲染缓存条数',
 			'x-ui': { step: 100 },
 		}),
 })

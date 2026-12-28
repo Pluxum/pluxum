@@ -10,6 +10,7 @@ import { localeFromRequest, type LocaleId } from './locale'
 const CATALOGS: Record<LocaleId, () => Promise<{ messages: Messages }>> = {
 	'zh-CN': () => Promise.resolve({ messages: sourceMessages }),
 	en: () => import('../locales/en.po'),
+	'pt-PT': () => import('../locales/pt-PT.po'),
 }
 
 /**

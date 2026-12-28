@@ -23,7 +23,6 @@ export const ANONYMOUS_PERMISSION_NODES: readonly PermissionNodeDef[] = Object.f
 	{
 		node: 'anonymous.reveal',
 		label: '查看匿名真身',
-		description: '审计匿名树洞帖中的匿名马甲与真实成员对应关系',
 		default: 'moderator',
 		contextual: true,
 	},

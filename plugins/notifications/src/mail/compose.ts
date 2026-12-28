@@ -3,17 +3,18 @@ import {
 	escapeHtml,
 	pickLocalizedFields,
 	type ForumNotification,
+	siteLocales,
+	type ThemeDto,
 	type ThemeId,
 } from '@pluxum/domain'
 import {
-	DEFAULT_MAIL_LOCALE,
 	defaultTemplatesFor,
 	mailNoticeTitle,
 	renderTemplate,
 	type MailLocale,
 	type MailTemplates,
 } from './templates.ts'
-import { MAIL_SCHEMES, MAIL_THEMES } from './theme.ts'
+import { MAIL_SCHEMES, MAIL_THEMES, type MailColours } from './theme.ts'
 
 export { escapeHtml, normalizeEmail } from '@pluxum/domain'
 
@@ -33,17 +34,52 @@ export type MailSite = Readonly<{
 	/** Absolute origin of the public forum, or undefined when not configured (no links then). */
 	url: string | undefined
 	/** The site's default theme, whose colours the mail wears. */
-	theme: ThemeId
+	theme: string
+	/** The colours of `theme` when a module brought it. */
+	added?: MailTheme
 	/** Forum path of the brand mark, an image every mail client can draw. */
 	logo: string
 }>
+
+export type MailTheme = Readonly<{ colours: MailColours; scheme: 'dark' | 'light' }>
+
+function isBuiltIn(theme: string): theme is ThemeId {
+	return Object.hasOwn(MAIL_THEMES, theme)
+}
+
+/** The colours a mail wears: a module's, the built-in ones, or Nord for a theme that is gone. */
+export function mailThemeOf(site: Pick<MailSite, 'theme' | 'added'>): MailTheme {
+	if (site.added !== undefined) return site.added
+	const id = isBuiltIn(site.theme) ? site.theme : 'nord'
+	return { colours: MAIL_THEMES[id], scheme: MAIL_SCHEMES[id] }
+}
+
+function addedTheme(theme: ThemeDto | undefined): MailTheme | undefined {
+	if (theme === undefined) return undefined
+	const { page, panel, control, line, textWeak, text, textStrong, textFaint, accent } =
+		theme.colours
+	return {
+		colours: {
+			page,
+			panel,
+			control,
+			line,
+			weak: textWeak,
+			text,
+			strong: textStrong,
+			faint: textFaint,
+			accent,
+		},
+		scheme: theme.dark ? 'dark' : 'light',
+	}
+}
 
 /** Images mail clients show; an uploaded logo of another type (SVG) gives way to the default mark. */
 const MAIL_IMAGES: ReadonlySet<string> = new Set(['image/png', 'image/jpeg', 'image/gif'])
 const DEFAULT_LOGO = '/pwa-192.png'
 
 export function mailSiteOf(
-	forum: Pick<ForumApi, 'site' | 'brandAssetMeta'>,
+	forum: Pick<ForumApi, 'site' | 'brandAssetMeta' | 'themes'>,
 	publicOrigin: string | null,
 	locale?: string,
 ): MailSite {
@@ -58,10 +94,12 @@ export function mailSiteOf(
 					locale,
 				).name
 	const type = forum.brandAssetMeta('logo')?.type
+	const added = addedTheme(forum.themes().find((theme) => theme.id === defaultTheme))
 	return {
 		name,
 		url: publicOrigin ?? undefined,
 		theme: defaultTheme,
+		...(added === undefined ? {} : { added }),
 		logo:
 			brand.logo !== null && type !== undefined && MAIL_IMAGES.has(type)
 				? brand.logo
@@ -108,8 +146,7 @@ const FONTS =
  * its own. Tables and inline styles, because that is what mail clients agree on.
  */
 export function layout(site: MailSite, locale: MailLocale, body: string, footer = ''): string {
-	const colours = MAIL_THEMES[site.theme]
-	const scheme = MAIL_SCHEMES[site.theme]
+	const { colours, scheme } = mailThemeOf(site)
 	const logo = linkTo(site, site.logo)
 	// The default mark is a disc on the forum; an uploaded logo keeps its own shape.
 	const round = site.logo === DEFAULT_LOGO ? ';border-radius:14px' : ''
@@ -135,7 +172,7 @@ export function layout(site: MailSite, locale: MailLocale, body: string, footer 
 
 /** The forum's primary button. */
 export function buttonHtml(site: MailSite, href: string, label: string): string {
-	const { accent, page } = MAIL_THEMES[site.theme]
+	const { accent, page } = mailThemeOf(site).colours
 	return `<a href="${escapeHtml(href)}" style="display:inline-block;padding:6px 16px;background:${accent};color:${page};border-radius:2px;font-weight:700;text-decoration:none">${escapeHtml(label)}</a>`
 }
 
@@ -144,7 +181,7 @@ export function footerLinks(
 	site: MailSite,
 	links: ReadonlyArray<Readonly<{ href: string | null | undefined; label: string }>>,
 ): string {
-	const { weak } = MAIL_THEMES[site.theme]
+	const { weak } = mailThemeOf(site).colours
 	return links
 		.flatMap(({ href, label }) =>
 			href
@@ -158,7 +195,7 @@ export function footerLinks(
 
 /** Plain text inside the panel, its line breaks kept and its web addresses clickable. */
 export function textPanel(site: MailSite, text: string, action = ''): string {
-	const { accent } = MAIL_THEMES[site.theme]
+	const { accent } = mailThemeOf(site).colours
 	const html = escapeHtml(text)
 		.replaceAll(
 			/https?:\/\/(?:(?!&(?:lt|gt|quot|#39);)[\w\-.~:/?#[\]@!$&*+,;=%])+(?<![.,;:!?])/g,
@@ -177,7 +214,7 @@ export function notificationMail(
 	to: string,
 	notification: ForumNotification,
 	site: MailSite,
-	locale: MailLocale = DEFAULT_MAIL_LOCALE,
+	locale: MailLocale = siteLocales().defaultLocale,
 	templates: MailTemplates = defaultTemplatesFor(locale),
 	unsubscribeUrl?: string,
 ): MailMessage {

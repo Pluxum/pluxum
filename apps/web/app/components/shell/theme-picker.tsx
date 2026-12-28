@@ -1,8 +1,9 @@
 import { useLingui } from '@lingui/react/macro'
+import { pickLocalizedString } from '@pluxum/domain'
 import { useSyncExternalStore } from 'react'
 import { useRouteLoaderData } from 'react-router'
 
-import { DEFAULT_THEME, THEMES, themeCookie, type ThemeId } from '../../lib/theme'
+import { availableThemes, DEFAULT_THEME, themeCookie, type ThemeChoice } from '../../lib/theme'
 import { withThemeReveal } from '../../lib/view-transition'
 import type { loader as rootLoader } from '../../root'
 
@@ -11,7 +12,7 @@ import type { loader as rootLoader } from '../../root'
  * it on the next request, so server-rendered pages come out right) and switches the page at once.
  * No request is involved, so a refused or failed request can never leave the picker stuck.
  */
-let chosenTheme: ThemeId | null = null
+let chosenTheme: string | null = null
 const listeners = new Set<() => void>()
 
 function subscribe(listener: () => void) {
@@ -19,22 +20,28 @@ function subscribe(listener: () => void) {
 	return () => listeners.delete(listener)
 }
 
-export function chooseTheme(theme: ThemeId) {
+export function chooseTheme(theme: string) {
 	// oxlint-disable-next-line unicorn/no-document-cookie -- the theme cookie is meant to be readable and writable here.
 	document.cookie = themeCookie(theme)
 	chosenTheme = theme
 	for (const listener of listeners) listener()
 }
 
+/** Every theme on offer now, built in and from modules. */
+export function useThemes(): readonly ThemeChoice[] {
+	return availableThemes(useRouteLoaderData<typeof rootLoader>('root')?.meta?.themes)
+}
+
 /** The theme to render: the one chosen in this tab, else the cookie's. */
-export function useTheme(): ThemeId {
+export function useTheme(): string {
+	const themes = useThemes()
 	const fromCookie = useRouteLoaderData<typeof rootLoader>('root')?.theme ?? DEFAULT_THEME
 	const chosen = useSyncExternalStore(
 		subscribe,
 		() => chosenTheme,
 		() => null,
 	)
-	return chosen ?? fromCookie
+	return chosen !== null && themes.some((theme) => theme.id === chosen) ? chosen : fromCookie
 }
 
 /**
@@ -44,16 +51,17 @@ export function useTheme(): ThemeId {
  */
 export function ThemeSwatches({ className }: { className?: string }) {
 	const current = useTheme()
-	const { t } = useLingui()
+	const themes = useThemes()
+	const { t, i18n } = useLingui()
 	return (
 		<div
 			role="group"
 			aria-label={t({ message: '主题', context: 'colour theme' })}
-			className={`flex items-center gap-1.5 ${className ?? ''}`}
+			className={`flex flex-wrap items-center gap-1.5 ${className ?? ''}`}
 		>
-			{THEMES.map((theme) => {
+			{themes.map((theme) => {
 				const selected = theme.id === current
-				const label = theme.label
+				const label = pickLocalizedString(theme.labelI18n, i18n.locale, theme.label) ?? theme.label
 				const mode = theme.dark ? t`暗色` : t`亮色`
 				return (
 					<button
@@ -62,7 +70,7 @@ export function ThemeSwatches({ className }: { className?: string }) {
 						data-theme={theme.id}
 						aria-pressed={selected}
 						aria-label={t`${label}（${mode}）`}
-						title={theme.label}
+						title={label}
 						onClick={(event) => {
 							if (selected) return
 							const box = event.currentTarget.getBoundingClientRect()

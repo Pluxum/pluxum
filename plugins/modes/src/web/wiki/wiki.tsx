@@ -113,7 +113,7 @@ export function WikiAction({
 				isOpen={confirmDisable}
 				onOpenChange={setConfirmDisable}
 				title={t`取消 Wiki 协作？`}
-				body={t`取消后其他成员将无法继续直接编辑此主楼内容。`}
+				body={t`其他成员将不能再编辑主楼。`}
 				confirmLabel={t`取消协作`}
 				confirmTone="secondary"
 				onConfirm={submitDisableAsync}

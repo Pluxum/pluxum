@@ -232,6 +232,7 @@ export type AccountOptions = Readonly<{
 	registration: boolean
 	reset: boolean
 	passwordMin: number
+	needsInitialAdmin?: boolean
 }>
 
 /**

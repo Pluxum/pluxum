@@ -1,4 +1,4 @@
-import { LIMITS, SECONDARY_LOCALES, THEME_IDS } from '@pluxum/domain'
+import { DEFAULT_LOCALE, LIMITS, LOCALE_IDS, LOCALES, THEME_ID_RE, THEME_IDS } from '@pluxum/domain'
 import { z } from 'zod'
 
 const text = (max: number) => z.string().trim().min(1).max(max)
@@ -20,7 +20,7 @@ const siteLocaleFields = z.object({
 const siteI18nSchema = z
 	.object(
 		Object.fromEntries(
-			SECONDARY_LOCALES.map((locale) => [
+			LOCALES.map((locale) => [
 				locale.id,
 				siteLocaleFields.prefault({}).meta({ title: locale.label }),
 			]),
@@ -59,20 +59,37 @@ export const ForumCoreConfig = z.object({
 					'x-ui': { widget: 'textarea' },
 				}),
 			defaultTheme: z
-				.enum(THEME_IDS)
-				.default('nord')
+				.string()
+				.regex(THEME_ID_RE)
+				.default(THEME_IDS[0])
 				.meta({
 					title: '默认主题',
+					'x-ui': { widget: 'theme' },
+				}),
+			defaultLocale: z
+				.enum(LOCALE_IDS)
+				.default(DEFAULT_LOCALE)
+				.meta({
+					title: '默认语言',
 					'x-ui': {
 						control: 'select',
-						enumLabels: {
-							nord: 'Nord（暗）',
-							dusk: 'Dusk（暗）',
-							frost: 'Frost（亮）',
-							sand: 'Sand（亮）',
-						},
+						enumLabels: Object.fromEntries(LOCALES.map((locale) => [locale.id, locale.label])),
 					},
 				}),
+			languages: z
+				.object(
+					Object.fromEntries(
+						LOCALES.map((locale) => [
+							locale.id,
+							z
+								.boolean()
+								.default(true)
+								.meta({ title: locale.label, 'x-ui': { widget: 'switch' } }),
+						]),
+					),
+				)
+				.prefault({})
+				.meta({ title: '开放语言', description: '默认语言始终开放' }),
 			i18n: siteI18nSchema,
 		})
 		.prefault({})

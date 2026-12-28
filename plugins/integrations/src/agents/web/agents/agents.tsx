@@ -240,7 +240,7 @@ function SecretReveal({
 				}
 			>
 				<p className="text-ink-weak text-meta">
-					<Trans>请立即复制并妥善保存，关闭后将无法再次查看完整密钥。</Trans>
+					<Trans>只显示这一次，请立即复制。</Trans>
 				</p>
 				<FormError message={copyError} />
 				<div className="flex items-center gap-2">
@@ -276,7 +276,7 @@ function SecretReveal({
 				isOpen={confirmClose}
 				onOpenChange={setConfirmClose}
 				title={t`尚未复制密钥，确定关闭？`}
-				body={t`关闭后将无法再次查看该密钥，如需使用需重新生成。`}
+				body={t`关闭后无法再次查看。`}
 				confirmLabel={t`仍要关闭`}
 				onConfirm={() => {
 					setConfirmClose(false)
@@ -636,11 +636,9 @@ export function AgentsSettingsTab({ profile }: { profile: UserProfileDto }) {
 						<code className="text-ink break-all">POST /api/forum/mcp</code>
 						<span className="text-ink-weak">
 							{enabled.tokens ? (
-								<Trans>
-									使用下方生成的 plx_... 访问令牌作为 Bearer Token 即可调用发帖与搜索工具。
-								</Trans>
+								<Trans>用下方的访问令牌作为 Bearer Token。</Trans>
 							) : (
-								<Trans>需启用访问令牌（PAT）并携带 plx_... Bearer Token 才可调用工具。</Trans>
+								<Trans>需要先启用访问令牌（PAT）。</Trans>
 							)}
 						</span>
 					</div>
@@ -1247,8 +1245,9 @@ export function TranslateAction({
 							}}
 							className="w-40"
 						>
-							<option value="zh-CN">{t`简体中文`}</option>
+							<option value="zh-CN">简体中文</option>
 							<option value="en">English</option>
+							<option value="pt-PT">Português</option>
 							<option value="ja">日本語</option>
 						</NativeSelect>
 						<Button
