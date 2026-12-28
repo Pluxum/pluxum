@@ -1,7 +1,13 @@
 // The forum's name, blurbs and footer come from Pluxum Core's config (editable under `/admin/site`) through
 // `/meta`. These defaults only show while the API cannot be reached.
 
-import type { FooterDto, MetaDto, SiteDto } from '@pluxum/domain'
+import {
+	DEFAULT_LOCALE,
+	LOCALE_IDS,
+	type FooterDto,
+	type MetaDto,
+	type SiteDto,
+} from '@pluxum/domain'
 import type { MetaDescriptor } from 'react-router'
 
 const DEFAULT_SITE: SiteDto = {
@@ -9,6 +15,8 @@ const DEFAULT_SITE: SiteDto = {
 	tagline: '万物皆模块的论坛',
 	description: '万物皆模块的论坛',
 	defaultTheme: 'nord',
+	defaultLocale: DEFAULT_LOCALE,
+	locales: LOCALE_IDS,
 	brand: { logo: null, icon: null, social: null },
 }
 

@@ -382,7 +382,14 @@ const DETAIL_KEY_LABELS: Readonly<Record<string, MessageDescriptor>> = {
 	fromVersion: msg`原版本`,
 	toVersion: msg`目标版本`,
 	previousVersion: msg`原版本`,
+	targetVersion: msg`目标版本`,
+	overrideCooldown: msg`跳过等待期`,
+	acknowledgeDestructiveSql: msg`确认删除数据的 SQL`,
+	acknowledgeOriginChange: msg`确认来源变更`,
 }
+
+/** Identifiers and checksums nobody reads; the raw JSON view still carries them. */
+const HIDDEN_DETAIL_KEYS = new Set(['integrity', 'reviewId', 'reviewDigest', 'deleted'])
 
 export interface AuditDetailPair {
 	readonly key: string
@@ -437,7 +444,13 @@ export function formatAuditDetailPairs(
 	timeZone: string,
 ): readonly AuditDetailPair[] {
 	if (!isPlainObject(entry.detail)) return []
-	return Object.entries(entry.detail).map(([key, rawValue]) => {
+	// A confirmation that was never asked for says nothing.
+	const shown = Object.entries(entry.detail).filter(
+		([key, value]) =>
+			!HIDDEN_DETAIL_KEYS.has(key) &&
+			!(value === false && (key === 'overrideCooldown' || key.startsWith('acknowledge'))),
+	)
+	return shown.map(([key, rawValue]) => {
 		const descriptor = Object.hasOwn(DETAIL_KEY_LABELS, key) ? DETAIL_KEY_LABELS[key] : undefined
 		const formatted = formatAuditDetailValue(key, rawValue, i18n, timeZone)
 		return {
@@ -448,6 +461,43 @@ export function formatAuditDetailPairs(
 		}
 	})
 }
+
+/** What a module lifecycle entry says beyond its action and target. */
+function formatModuleChange(
+	action: string,
+	detail: Readonly<Record<string, unknown>>,
+	i18n: I18n,
+): string[] {
+	const text = (key: string): string | undefined => {
+		const value = detail[key]
+		return typeof value === 'string' && value !== '' ? value : undefined
+	}
+	const previous = text('previousVersion')
+	const next = text('version') ?? text('targetVersion')
+	const parts: string[] = []
+	if (action === 'plugin.uninstall') {
+		if (previous) parts.push(`v${previous}`)
+	} else if (next) {
+		parts.push(previous && previous !== next ? `v${previous} → v${next}` : `v${next}`)
+	}
+	const error = text('error')
+	if (error) parts.push(error)
+	if (detail.overrideCooldown === true) parts.push(t(i18n)`跳过了等待期`)
+	if (detail.acknowledgeDestructiveSql === true) parts.push(t(i18n)`确认了删除数据的 SQL`)
+	if (detail.acknowledgeOriginChange === true) parts.push(t(i18n)`确认了来源变更`)
+	return parts
+}
+
+const MODULE_CHANGE_ACTIONS = new Set([
+	'plugin.install',
+	'plugin.install_failed',
+	'plugin.upgrade',
+	'plugin.upgrade_failed',
+	'plugin.rollback',
+	'plugin.uninstall',
+	'plugin.quarantine',
+	'plugin.release',
+])
 
 /**
  * A concise natural-language summary for audit table rows and the overview feed, one string per
@@ -511,12 +561,40 @@ export function formatAuditSummary(entry: AdminAuditEntry, i18n: I18n, timeZone:
 		if (parts.length > 0) return parts
 	}
 
+	if (MODULE_CHANGE_ACTIONS.has(entry.action) && detail) {
+		const parts = formatModuleChange(entry.action, detail, i18n)
+		if (parts.length > 0) return parts
+	}
+
+	if (entry.action === 'plugin.auto_disable' && typeof detail?.enabled === 'boolean') {
+		return [detail.enabled ? t(i18n)`已启用` : t(i18n)`已停用`]
+	}
+
+	if (entry.action === 'sudo.denied' && typeof detail?.message === 'string') {
+		return [detail.message]
+	}
+
+	if (entry.action.startsWith('ops.') && typeof detail?.ok === 'boolean') {
+		if (detail.ok) return [t(i18n)`执行成功`]
+		const error = typeof detail.error === 'string' ? detail.error : '—'
+		return [t(i18n)`执行失败：${error}`]
+	}
+
 	const pairs = formatAuditDetailPairs(entry, i18n, timeZone)
 	if (pairs.length > 0) {
-		return pairs.map((pair) => `${pair.label}：${pair.value}`)
+		return pairs.map(({ label, value }) => t(i18n)`${label}：${value}`)
 	}
 
 	return ['—']
+}
+
+/** The module an entry is about, for a feed with no target column of its own. */
+export function auditModuleName(entry: AdminAuditEntry, i18n: I18n): string | null {
+	const { targetType, targetId } = entry
+	if (!targetId || targetId === '*') return null
+	if (targetType === 'plugin' || targetType === 'config') return resolvePluginTitle(i18n, targetId)
+	if (targetType === 'secret') return resolvePluginTitle(i18n, targetId.split(':')[0] ?? targetId)
+	return null
 }
 
 export interface FormattedAuditTarget {
@@ -531,7 +609,8 @@ export function formatAuditTarget(
 	i18n: I18n,
 	actors: Readonly<Record<string, AuditActorInfo>>,
 ): FormattedAuditTarget | null {
-	if (!entry.targetType && !entry.targetId) return null
+	// `*` stands for every module, so there is nothing to name or link to.
+	if (entry.targetId === '*' || (!entry.targetType && !entry.targetId)) return null
 	const kindLabel = targetTypeLabel(i18n, entry.targetType)
 	const id = entry.targetId ?? ''
 

@@ -20,6 +20,7 @@ import { resolveAuditActors } from '../lib/admin-actors.server'
 import {
 	ADMIN_COMPONENT_LABELS,
 	adminHealthTone,
+	auditModuleName,
 	describeAuditAction,
 	formatAuditSummary,
 	resolvePluginTitle,
@@ -440,6 +441,11 @@ export function AdminOverviewView({
 										: entry.actorId
 											? shortenId(entry.actorId)
 											: t`系统`
+									const moduleName = auditModuleName(entry, i18n)
+									const facts = formatAuditSummary(entry, i18n, timeZone)
+									const summary = moduleName
+										? [moduleName, ...facts.filter((fact) => fact !== '—')]
+										: facts
 									return (
 										<li
 											key={entry.id}
@@ -452,7 +458,7 @@ export function AdminOverviewView({
 												as="span"
 												className="text-ink-strong flex-1 basis-48 flex-wrap text-ui"
 											>
-												{formatAuditSummary(entry, i18n, timeZone).map((part) => (
+												{summary.map((part) => (
 													<span key={part} className="min-w-0 break-words">
 														{part}
 													</span>
@@ -509,9 +515,6 @@ export function AdminOverviewView({
 										</Panel>
 									) : (
 										<Panel className="border-line-soft overflow-x-auto border">
-											<p className="border-line-soft text-ink-faint border-b px-3 py-2 text-micro">
-												<Trans>报错，或启动 ≥ 200 ms / 运行 ≥ 100 ms</Trans>
-											</p>
 											<table className="w-full text-left text-meta">
 												<thead className="border-line-soft text-ink-faint border-b">
 													<tr>

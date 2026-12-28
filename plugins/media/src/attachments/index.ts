@@ -69,12 +69,11 @@ export const ForumAttachmentsConfig = z.object({
 		.default('default')
 		.meta({
 			title: '存储桶',
-			description: '保留以兼容旧配置',
+			description: '不再使用',
 			'x-ui': { sudo: true },
 		}),
 	quotaMiB: z.number().int().min(1).max(100_000).default(DEFAULT_QUOTA_MIB).meta({
 		title: '每账号附件配额（MiB）',
-		description: '超出后无法继续上传附件',
 	}),
 	attachmentMaxMiB: mebibytes(
 		5,
@@ -266,7 +265,6 @@ export class ForumAttachmentsPlugin extends definePlugin({
 				{
 					node: 'attachments.upload',
 					label: '上传帖子附件',
-					description: '在帖子中上传图片和文件',
 					default: 'member',
 					contextual: false,
 				},

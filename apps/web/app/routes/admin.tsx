@@ -3,7 +3,13 @@ import type { MessageDescriptor } from '@lingui/core'
 import { Trans, useLingui } from '@lingui/react/macro'
 import { Gauge, Globe, LayoutList, Plus, Users, type LucideIcon } from 'lucide-react'
 import { useLayoutEffect, useRef } from 'react'
-import { data, Outlet, useLocation, type ShouldRevalidateFunctionArgs } from 'react-router'
+import {
+	data,
+	Outlet,
+	redirect,
+	useLocation,
+	type ShouldRevalidateFunctionArgs,
+} from 'react-router'
 
 import type { Route } from './+types/admin'
 import { MaliciousPlugins } from '../components/admin/plugin-safety'
@@ -110,11 +116,14 @@ export function meta({ matches }: Route.MetaArgs): Route.MetaDescriptors {
 export async function loader({ request }: Route.LoaderArgs) {
 	const forum = orThrow(await forumApi.meta(request))
 	const { viewer } = forum
+	if (viewer.user === null) {
+		const url = new URL(request.url)
+		const returnTo = `${url.pathname}${url.search}`
+		throw redirect(`/login?returnTo=${encodeURIComponent(returnTo)}`)
+	}
 	if (!viewer.permissions.includes('admin.access')) {
 		const i18n = await i18nFromRequest(request)
-		throw data(viewer.user === null ? tm(i18n)`请先登录` : tm(i18n)`没有权限`, {
-			status: viewer.user === null ? 401 : 403,
-		})
+		throw data(tm(i18n)`没有权限`, { status: 403 })
 	}
 	const [safety, plugins, arranged] = await Promise.all([
 		fetchAdminRuntimeJson<PluginSafety>(request, '/admin/plugin-safety'),

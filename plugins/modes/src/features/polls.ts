@@ -117,7 +117,6 @@ export class PollsFeature extends Feature {
 				{
 					node: 'polls.vote',
 					label: '参与投票',
-					description: '在投票帖中选择或修改选项',
 					default: 'member',
 					contextual: true,
 				},

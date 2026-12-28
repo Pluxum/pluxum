@@ -5,6 +5,7 @@ import {
 	escapeHtml,
 	localeFallbackChain,
 	localeMeta,
+	type LocaleId,
 	pickLocalizedFields,
 } from '@pluxum/domain'
 import {
@@ -14,9 +15,9 @@ import {
 	linkTo,
 	subjectOf,
 	type MailMessage,
+	mailThemeOf,
 	type MailSite,
 } from '../mail/compose.ts'
-import { MAIL_THEMES } from '../mail/theme.ts'
 import type { MailLocale } from '../mail/templates.ts'
 import type { Recap, RecapItem } from './recap.ts'
 
@@ -40,7 +41,7 @@ type Words = Readonly<{
 	unsubscribe: string
 }>
 
-const WORDS: Partial<Record<string, Words>> & Record<'zh-CN' | 'en', Words> = {
+const WORDS: Partial<Record<string, Words>> & Record<LocaleId, Words> = {
 	'zh-CN': {
 		subject: (first, title, involved, others) =>
 			(involved ? `「${title}」有 ${first.newReplies} 条新回复` : title) +
@@ -83,6 +84,28 @@ const WORDS: Partial<Record<string, Words>> & Record<'zh-CN' | 'en', Words> = {
 			`You get this email only after ${days} ${days === 1 ? 'day' : 'days'} away, and only when there is something new.`,
 		settings: 'Email settings',
 		unsubscribe: 'Unsubscribe from digests',
+	},
+	'pt-PT': {
+		subject: (first, title, involved, others) =>
+			(involved
+				? `${first.newReplies} ${first.newReplies === 1 ? 'nova resposta' : 'novas respostas'} em «${title}»`
+				: title) + (others > 0 ? ` e mais ${others} ${others === 1 ? 'tópico' : 'tópicos'}` : ''),
+		heading: 'Enquanto esteve fora',
+		since: (date) => `Desde ${date}`,
+		involved: 'Tópicos em que participa',
+		highlights: 'Vale a pena ver',
+		started: 'Novo tópico',
+		replies: (count) => `${count} ${count === 1 ? 'nova resposta' : 'novas respostas'}`,
+		direct: (count) => `${count} para si`,
+		people: (count) => `${count} ${count === 1 ? 'pessoa' : 'pessoas'}`,
+		factSeparator: ', ',
+		untitled: 'Nota',
+		says: (name, excerpt) => `${name}: ${excerpt}`,
+		open: 'Abrir o fórum',
+		why: (days) =>
+			`Só recebe este e-mail depois de ${days} ${days === 1 ? 'dia' : 'dias'} sem visitar o fórum, e apenas quando há novidades.`,
+		settings: 'Definições de e-mail',
+		unsubscribe: 'Cancelar a subscrição dos resumos',
 	},
 }
 
@@ -172,7 +195,7 @@ export function digestMail(
 		...(unsubscribeUrl ? [`${words.unsubscribe}: ${unsubscribeUrl}`] : []),
 	].join('\n\n')
 
-	const colours = MAIL_THEMES[site.theme]
+	const { colours } = mailThemeOf(site)
 	const line = `border-top:1px solid ${colours.line}`
 	const avatarHtml = (user: RecapItem['speaker']) => {
 		const path = avatarUrlOf(user) ?? defaultAvatarUrlOf(user)

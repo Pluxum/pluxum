@@ -54,9 +54,10 @@ declare module '@pluxum/sdk' {
 
 /**
  * Protocol-level raw HTTP handlers on the fixed scopes (ActivityPub, WebFinger, MCP). `/nodeinfo`
- * is answered by the `well-known` handlers, and MCP lives at `/api/forum/mcp`.
+ * is answered by the `well-known` handlers, MCP lives at `/api/forum/mcp`, and `robots` /
+ * `sitemap` are left free for SEO plugins to mount directly on `ingress`.
  */
-export type RawEndpointScope = Exclude<RawScope, 'nodeinfo'>
+export type RawEndpointScope = Exclude<RawScope, 'nodeinfo' | 'robots' | 'sitemap'>
 export type RawHandlerContribution = Readonly<{
 	id: string
 	scope: RawEndpointScope
@@ -209,6 +210,11 @@ export class ForumApiPlugin
 		return this.extFiles.ids()
 	}
 
+	/** The forum's configured public origin (`https://forum.example.com`), or null if unset. */
+	publicOrigin(): string | null {
+		return this.auth.publicOrigin()
+	}
+
 	/**
 	 * Registers a raw HTTP handler for a fixed protocol scope (`well-known`, `ap`, or `mcp`).
 	 */
@@ -294,6 +300,7 @@ export class ForumApiPlugin
 		app.get('/meta', async (c) => c.json(await this.meta(c.req.raw)))
 		app.get('/avatars/:file', (c) => this.serveDefaultAvatar(c.req.raw, c.req.param('file')))
 		app.get('/brand/:kind', (c) => this.serveBrandAsset(c.req.raw, c.req.param('kind')))
+		app.get('/themes/:id/style.css', (c) => this.serveThemeCss(c.req.raw, c.req.param('id')))
 		app.get('/palette', async (c) => c.json(core.paletteCommandsFor(await this.viewer(c.req.raw))))
 		app.get('/community', async (c) =>
 			c.json(await core.communityPulse(await this.viewer(c.req.raw))),
@@ -663,6 +670,7 @@ export class ForumApiPlugin
 			extFileIds: this.extFileIds.bind(this),
 			registerRawHandler: this.registerRawHandler.bind(this),
 			authenticateRequest: this.authenticateRequest.bind(this),
+			publicOrigin: this.publicOrigin.bind(this),
 		}
 	}
 
@@ -725,6 +733,21 @@ export class ForumApiPlugin
 		headers.set('content-type', asset.type)
 		headers.set('content-length', String(asset.bytes.byteLength))
 		return new Response(asset.bytes, { status: 200, headers })
+	}
+
+	/** A module theme's stylesheet. The URL in `/meta` carries a hash of it, so it never changes. */
+	private serveThemeCss(request: Request, themeId: string): Response {
+		const css = this.forum.themeCss(themeId)
+		if (css === null) throw new ApiFailure(404, keyed('not_found', 'route.not_found'))
+		return new Response(css, {
+			headers: {
+				'content-type': 'text/css; charset=utf-8',
+				'x-content-type-options': 'nosniff',
+				'cache-control': new URL(request.url).searchParams.has('v')
+					? 'public, max-age=31536000, immutable'
+					: 'public, max-age=300, must-revalidate',
+			},
+		})
 	}
 
 	/** The default avatar `<user ID>.png`. It is drawn once and never changes, so it is cached for good. */
@@ -865,6 +888,7 @@ export class ForumApiPlugin
 			uiSlots: core.uiSlots(),
 			extensions: core.runningExtensions(),
 			replacements: core.replacements(),
+			themes: core.themes(),
 			site: core.site(),
 			footer: core.footer(),
 		}
@@ -901,4 +925,5 @@ export type ForumApiService = Pick<
 	| 'extFileIds'
 	| 'registerRawHandler'
 	| 'authenticateRequest'
+	| 'publicOrigin'
 >

@@ -459,7 +459,7 @@ export function AwardBountyAction({
 			isOpen={confirming && available && context !== null}
 			onOpenChange={setConfirming}
 			title={t`确认颁发 ${amount} 积分悬赏？`}
-			body={t`积分将立即发放给 #${floorNumber} 楼答主 ${winnerName}，操作不可撤回。`}
+			body={t`积分将立即发给 #${floorNumber} 楼 ${winnerName}，无法撤销。`}
 			confirmLabel={t`确认颁发`}
 			confirmTone="primary"
 			isPending={busy}

@@ -179,7 +179,7 @@ export function AccountSettings({ profile }: { profile: UserProfileDto }) {
 					</span>
 				</SectionLabel>
 				<Panel className="text-ink-weak px-4 py-3 text-meta">
-					<Trans>当前账号通过外部身份源登录，邮箱、密码与安全设置请在对应的身份源管理。</Trans>
+					<Trans>邮箱和密码请到外部身份源修改。</Trans>
 				</Panel>
 			</section>
 		)
@@ -287,7 +287,7 @@ export function AccountSettings({ profile }: { profile: UserProfileDto }) {
 							name="email"
 							type="email"
 							label={t`新邮箱`}
-							hint={t`更换邮箱后，需前往新邮箱点击验证链接确认后才能恢复全部权限。`}
+							hint={t`验证新邮箱后才能恢复全部权限。`}
 							autoComplete="email"
 							required
 							maxLength={254}
@@ -324,7 +324,7 @@ export function AccountSettings({ profile }: { profile: UserProfileDto }) {
 					<form className="flex flex-col gap-3 px-4 py-3" onSubmit={(e) => void changePassword(e)}>
 						<FormError message={error} />
 						<p className="text-ink-weak text-meta">
-							<Trans>修改密码后，其他已登录设备将自动退出登录。</Trans>
+							<Trans>其他设备会退出登录。</Trans>
 						</p>
 						<TextInputField
 							name="current"

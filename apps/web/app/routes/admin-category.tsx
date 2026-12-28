@@ -184,7 +184,7 @@ function Matrix({ view, categoryId }: { view: AdminRolesDto; categoryId: string 
 					)
 				})}
 				<span className="text-ink-faint ml-1 text-micro">
-					<Trans>预设会重置所有角色（含自定义角色）在该版块的查看、发主题与回复覆盖</Trans>
+					<Trans>应用预设会覆盖所有角色在本版块的设置</Trans>
 				</span>
 			</div>
 			<Panel className="overflow-x-auto">

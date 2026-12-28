@@ -1,11 +1,12 @@
 import { t as tm } from '@lingui/core/macro'
 import { Trans, useLingui } from '@lingui/react/macro'
-import { LogIn } from 'lucide-react'
+import { LogIn, ShieldCheck } from 'lucide-react'
 import { useState } from 'react'
 import { data, Form, Link, redirect, useNavigation } from 'react-router'
 
 import type { Route } from './+types/login'
-import { Button, ButtonAnchor, EmptyState, FormError, TextInputField } from '@pluxum/ui'
+import { Button, ButtonAnchor, EmptyState, FormError, Notice, TextInputField } from '@pluxum/ui'
+import { AuthLoginSlots, AuthRegisterSlots } from '../slots/slots'
 import {
 	accountsCall,
 	forumApi,
@@ -23,13 +24,37 @@ export const handle = defineStage({ layer: 'page' })
 
 type Mode = 'login' | 'register'
 
-function modeOf(url: URL): Mode {
-	return url.searchParams.get('mode') === 'register' ? 'register' : 'login'
+function modeOf(url: URL, needsInitialAdmin: boolean): Mode {
+	const raw = url.searchParams.get('mode')
+	if (raw === 'register') return 'register'
+	if (raw === 'login') return 'login'
+	return needsInitialAdmin ? 'register' : 'login'
+}
+
+/** Collects `ext.<extId>.<field>` inputs rendered by auth slot plugins into a nested map. */
+function collectExtFields(form: FormData): Record<string, Record<string, string>> | undefined {
+	let ext: Record<string, Record<string, string>> | undefined
+	for (const [key, value] of form.entries()) {
+		if (!key.startsWith('ext.') || typeof value !== 'string') continue
+		const rest = key.slice(4)
+		const dot = rest.indexOf('.')
+		if (dot <= 0 || dot === rest.length - 1) continue
+		const extId = rest.slice(0, dot)
+		const field = rest.slice(dot + 1)
+		ext ??= {}
+		ext[extId] ??= {}
+		ext[extId][field] = value
+	}
+	return ext
 }
 
 export function meta({ matches, loaderData }: Route.MetaArgs): Route.MetaDescriptors {
 	const i18n = i18nOfRoot(matches[0].loaderData)
-	const title = loaderData?.mode === 'register' ? tm(i18n)`注册` : tm(i18n)`登录`
+	const title = loaderData?.initialAdminSetup
+		? tm(i18n)`初始化管理员`
+		: loaderData?.mode === 'register'
+			? tm(i18n)`注册`
+			: tm(i18n)`登录`
 	return [
 		{ title: pageTitle(matches[0].loaderData, title) },
 		{ name: 'robots', content: 'noindex' },
@@ -53,8 +78,19 @@ export async function loader({ request }: Route.LoaderArgs) {
 	const options: AccountOptions | null = optionsResult?.ok ? optionsResult.value : null
 	const optionsFailed = optionsResult !== null && !optionsResult.ok
 	const refused = url.searchParams.get('refused')
-	const mode = options?.registration === true ? modeOf(url) : 'login'
-	return { returnTo, providerHref, providerLabel, options, optionsFailed, refused, mode }
+	const needsInitialAdmin = options?.needsInitialAdmin === true
+	const mode = options?.registration === true ? modeOf(url, needsInitialAdmin) : 'login'
+	const initialAdminSetup = needsInitialAdmin && mode === 'register'
+	return {
+		returnTo,
+		providerHref,
+		providerLabel,
+		options,
+		optionsFailed,
+		refused,
+		mode,
+		initialAdminSetup,
+	}
 }
 
 type ActionResponse = Readonly<{ error: string }>
@@ -66,21 +102,29 @@ export async function action({ request }: Route.ActionArgs) {
 	const email = textField(form, 'email')
 	const password = textField(form, 'password')
 	const confirmPassword = textField(form, 'confirmPassword')
+	const ext = collectExtFields(form)
 	if (intent === 'register' && password !== confirmPassword) {
 		const failure: ActionResponse = {
 			error: tm(await i18nFromRequest(request))`两次输入的密码不一致`,
 		}
 		return data(failure, { status: 400 })
 	}
+	const claimInitialAdmin = textField(form, 'claimInitialAdmin') === '1'
 	const call =
 		intent === 'register'
-			? accountsCall<{ userId: string }>(request, '/register', {
+			? accountsCall<{ userId: string; initialAdmin?: boolean }>(request, '/register', {
 					email,
 					password,
 					displayName: textField(form, 'displayName'),
+					...(claimInitialAdmin ? { claimInitialAdmin: true } : {}),
+					...(ext === undefined ? {} : { ext }),
 				})
 			: intent === 'login'
-				? accountsCall<{ userId: string }>(request, '/login', { email, password })
+				? accountsCall<{ userId: string; initialAdmin?: boolean }>(request, '/login', {
+						email,
+						password,
+						...(ext === undefined ? {} : { ext }),
+					})
 				: null
 	if (call === null) {
 		const failure: ActionResponse = { error: tm(await i18nFromRequest(request))`不支持的操作` }
@@ -91,21 +135,27 @@ export async function action({ request }: Route.ActionArgs) {
 		const failure: ActionResponse = { error: result.error.message }
 		return data(failure, { status: result.status })
 	}
-	return redirect(
-		returnTo,
-		setCookie === null ? undefined : { headers: { 'set-cookie': setCookie } },
-	)
+	const target = result.value.initialAdmin && returnTo === '/' ? '/admin/site' : returnTo
+	return redirect(target, setCookie === null ? undefined : { headers: { 'set-cookie': setCookie } })
 }
 
 export default function LoginRoute({ loaderData, actionData }: Route.ComponentProps) {
 	const { t } = useLingui()
-	const { returnTo, providerHref, providerLabel, options, optionsFailed, refused, mode } =
-		loaderData
+	const {
+		returnTo,
+		providerHref,
+		providerLabel,
+		options,
+		optionsFailed,
+		refused,
+		mode,
+		initialAdminSetup,
+	} = loaderData
 	const [clientError, setClientError] = useState<string | undefined>(undefined)
 	const navigation = useNavigation()
 	const busy = navigation.state === 'submitting'
 	const register = mode === 'register'
-	const title = register ? t`注册` : t`登录`
+	const title = initialAdminSetup ? t`创建管理员账号` : register ? t`注册` : t`登录`
 	const back = `returnTo=${encodeURIComponent(returnTo)}`
 	const passwordMin = options?.passwordMin
 	const refusedMessage =
@@ -143,6 +193,11 @@ export default function LoginRoute({ loaderData, actionData }: Route.ComponentPr
 	return (
 		<div className="mx-auto flex w-full max-w-sm flex-col gap-5 px-4 py-6">
 			<h1 className="text-ink-strong text-center text-[20px] leading-snug font-bold">{title}</h1>
+			{initialAdminSetup && (
+				<Notice tone="info" icon={ShieldCheck}>
+					<Trans>首次启动：此账号将成为站点管理员，创建后会自动进入管理后台。</Trans>
+				</Notice>
+			)}
 			<Form
 				method="post"
 				className="flex flex-col gap-4"
@@ -162,6 +217,7 @@ export default function LoginRoute({ loaderData, actionData }: Route.ComponentPr
 			>
 				<input type="hidden" name="intent" value={mode} />
 				<input type="hidden" name="returnTo" value={returnTo} />
+				{initialAdminSetup && <input type="hidden" name="claimInitialAdmin" value="1" />}
 				<TextInputField
 					name="email"
 					type="email"
@@ -206,6 +262,11 @@ export default function LoginRoute({ loaderData, actionData }: Route.ComponentPr
 							if (clientError !== undefined) setClientError(undefined)
 						}}
 					/>
+				)}
+				{register ? (
+					<AuthRegisterSlots initialAdmin={initialAdminSetup} error={errorMessage} />
+				) : (
+					<AuthLoginSlots error={errorMessage} />
 				)}
 				<FormError message={errorMessage} />
 				<Button type="submit" tone="primary" isPending={busy} isDisabled={busy} fullWidth>

@@ -1,6 +1,13 @@
 import { createHmac, randomBytes, timingSafeEqual } from 'node:crypto'
 import type { ForumApiService, ForumAuth, ForumResult } from '@pluxum/core'
-import { failure, isEntityId, type ForumNotification, type Principal } from '@pluxum/domain'
+import {
+	failure,
+	isEntityId,
+	siteLocale,
+	siteLocales,
+	type ForumNotification,
+	type Principal,
+} from '@pluxum/domain'
 import { definePlugin } from '@pluxum/sdk'
 import { Result } from 'better-result'
 import { eq } from 'drizzle-orm'
@@ -179,8 +186,7 @@ export class ForumMailPlugin extends definePlugin({
 			sendTest: (userId) => this.sendTest(userId),
 			sendDigest: (message) => this.digestQueue.pushAsync(message),
 			unsubscribeUrl: (userId, scope) => this.unsubscribeUrl(userId, scope),
-			localeOf: async (userId) =>
-				(await this.preferencesOf(userId)).locale ?? this.ctx.config.defaultLocale,
+			localeOf: async (userId) => siteLocale((await this.preferencesOf(userId)).locale),
 			registerDigestUnsubscribe: (handler) => {
 				this.digestUnsubscribe = handler
 				return () => {
@@ -378,7 +384,7 @@ export class ForumMailPlugin extends definePlugin({
 		])
 		const email = contact === null ? null : normalizeEmail(contact)
 		if (email === null || !preferences.enabled) return
-		const locale = preferences.locale ?? this.ctx.config.defaultLocale
+		const locale = siteLocale(preferences.locale)
 		const message = notificationMail(
 			email,
 			notification,
@@ -404,7 +410,7 @@ export class ForumMailPlugin extends definePlugin({
 		const to = normalizeEmail(input.to)
 		if (to === null) return false
 		const site = this.site()
-		const html = layout(site, this.ctx.config.defaultLocale, textPanel(site, input.text))
+		const html = layout(site, siteLocales().defaultLocale, textPanel(site, input.text))
 		return this.transactionalQueue.push({ to, subject: input.subject, text: input.text, html })
 	}
 
@@ -418,7 +424,7 @@ export class ForumMailPlugin extends definePlugin({
 		])
 		const to = contact === null ? null : normalizeEmail(contact)
 		if (to === null) throw new Error('Your account has no email address')
-		const locale = preferences.locale ?? this.ctx.config.defaultLocale
+		const locale = siteLocale(preferences.locale)
 		const site = this.site(locale)
 		const templates = this.templatesFor(locale)
 		const defaults = defaultTemplatesFor(locale)

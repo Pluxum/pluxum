@@ -1,7 +1,8 @@
 import type { RoleId } from './permissions.ts'
 import type { ErrorKey, ErrorParams } from './errors.ts'
 import type { NoticeKey, NoticeParams } from './notices.ts'
-import type { CategoryI18n, LocalizedStrings, RoleI18n, SiteI18n } from './locales.ts'
+import type { CategoryI18n, LocaleId, LocalizedStrings, RoleI18n, SiteI18n } from './locales.ts'
+import type { ThemeDto } from './themes.ts'
 
 // Wire shapes shared by forum-api and the frontend. Timestamps are ISO 8601 strings.
 
@@ -429,6 +430,10 @@ export const UI_SLOTS = [
 	'thread.header',
 	/** No component: a running extension here serves the thread page's social card image. */
 	'thread.social',
+	/** Inside the registration form on `/login?mode=register` (invite codes, anti-bot challenges). */
+	'auth.register',
+	/** Inside the sign-in form on `/login` (2FA codes, anti-bot challenges). */
+	'auth.login',
 ] as const
 export type UiSlot = (typeof UI_SLOTS)[number]
 
@@ -472,7 +477,10 @@ export type FooterDto = FooterLinksDto &
 		siteLinks: boolean
 	}>
 
-/** The forum's colour themes; colours live in the web app's CSS under `[data-theme]`. */
+/**
+ * The built-in colour themes; their colours live in the web app's CSS under `[data-theme]`. Modules
+ * add more (`ForumService.registerThemes`).
+ */
 export const THEME_IDS = ['nord', 'dusk', 'frost', 'sand'] as const
 export type ThemeId = (typeof THEME_IDS)[number]
 
@@ -498,8 +506,12 @@ export type SiteDto = Readonly<{
 	description: string
 	/** Optional per-locale overrides for `name`, `tagline`, and `description`. */
 	i18n?: SiteI18n
-	/** The theme a visitor sees until they pick one. */
-	defaultTheme: ThemeId
+	/** The theme a visitor sees until they pick one: built-in or a module's. */
+	defaultTheme: string
+	/** The language a visitor gets when neither their choice nor their browser names an open one. */
+	defaultLocale: LocaleId
+	/** The languages the site offers, `defaultLocale` among them. */
+	locales: readonly LocaleId[]
 	/** Forum-relative URLs of uploaded brand images; null keeps the built-in one. */
 	brand: Readonly<Record<BrandAssetKind, string | null>>
 }>
@@ -552,6 +564,8 @@ export type MetaDto = Readonly<{
 	 * the built-in one. A component that is not listed is left to the host.
 	 */
 	replacements: Readonly<Record<string, string | null>>
+	/** Themes running modules add to the built-in ones, in registration order. */
+	themes: readonly ThemeDto[]
 	site: SiteDto
 	/** The configured footer plus the links running plugins put in it. */
 	footer: FooterDto

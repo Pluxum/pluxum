@@ -145,6 +145,10 @@ msgstr "{author}'s note"
 msgid "{balance} 积分"
 msgstr "{balance} pts"
 
+#: ../../plugins/posts/src/web/solved/solved.tsx
+msgid "{bountyAmount} 积分将立即发给 #{floorNumber} 楼 {authorName}，无法撤销。"
+msgstr "{bountyAmount} pts go to {authorName} (#{floorNumber}) immediately. This can’t be undone."
+
 #: ../../packages/ui/src/api-errors.ts
 msgid "{bucket, select, threads {发主题} replies {回帖} edits {编辑} logins {登录} signups {注册} resets {重设密码} messages {发私信} reports {举报} previews {预览} searches {搜索} reactions {表态} follows {关注} annotations {批注} uploads {上传} ai {使用 AI} other {操作}}"
 msgstr "{bucket, select, threads {new threads} replies {replies} edits {edits} logins {sign-ins} signups {sign-ups} resets {password resets} messages {messages} reports {reports} previews {previews} searches {searches} reactions {reactions} follows {follows} annotations {annotations} uploads {uploads} ai {AI requests} other {actions}}"
@@ -270,6 +274,10 @@ msgstr "Group of {label}"
 msgid "{label}：{statusLabel}"
 msgstr "{label}: {statusLabel}"
 
+#: app/lib/admin-catalog.ts
+msgid "{label}：{value}"
+msgstr "{label}: {value}"
+
 #: app/components/shell/rail/rail-item.tsx
 msgid "{label}（{badge} 条{badgeNoun}）"
 msgstr "{label} ({badge} {badgeNoun})"
@@ -314,6 +322,14 @@ msgstr "{minutes, plural, one {# minute} other {# minutes}}"
 msgid "{name}：{excerpt}"
 msgstr "{name}: {excerpt}"
 
+#: app/components/admin/fields.tsx
+msgid "{name}（{count}）"
+msgstr "{name} ({count})"
+
+#: app/components/admin/theme-field.tsx
+msgid "{name}（{mode}）"
+msgstr "{name} ({mode})"
+
 #: ../../packages/ui/src/api-errors.ts
 msgid "{name}不能为空"
 msgstr "The {name} cannot be empty"
@@ -349,7 +365,7 @@ msgstr "{newReplies} new"
 #: app/components/hover/hover-cards.tsx
 #: app/routes/thread.tsx
 msgid "{noteAuthor} 的动态"
-msgstr "{noteAuthor}'s update"
+msgstr "{noteAuthor}'s note"
 
 #: app/routes/user.tsx
 msgid "{noteCount} 动态"
@@ -433,6 +449,10 @@ msgstr "{siteName} home"
 msgid "{size}，{files} 个文件"
 msgstr "{size}, {files, plural, one {# file} other {# files}}"
 
+#: ../../plugins/posts/src/weather/web/weather.tsx
+msgid "{text}，{fact}"
+msgstr "{text}, {fact}"
+
 #: app/components/palette/command-palette.tsx
 #: app/routes/home.tsx
 #: app/routes/user.tsx
@@ -449,6 +469,10 @@ msgstr "{threads, plural, one {# thread} other {# threads}}"
 #: ../../plugins/posts/src/tags/web/hot-tags.tsx
 msgid "{threads} 帖"
 msgstr "{threads, plural, one {# post} other {# posts}}"
+
+#: app/routes/home.tsx
+msgid "{threadsLabel}，{postsLabel}"
+msgstr "{threadsLabel}, {postsLabel}"
 
 #: app/routes/admin-users.tsx
 msgid "{total} 人"
@@ -508,19 +532,11 @@ msgstr "{weeks, plural, one {in # week} other {in # weeks}}"
 
 #: ../../packages/ui/src/api-errors.ts
 msgid "{what}过于频繁，请 {wait}后再试"
-msgstr "{what} too fast. Try again in {wait}"
+msgstr "Too many {what}. Try again in {wait}"
 
 #: app/components/admin/save-bar.tsx
 msgid "「{role}」的「{permission}」（{scope}）：{reason}"
 msgstr "“{permission}” for “{role}” ({scope}): {reason}"
-
-#: ../../plugins/modes/src/web/schedule/schedule.tsx
-msgid "「定时发布」到时间后才会自动发出主题，此前仅自己可见。"
-msgstr "Scheduled threads stay hidden until publish time."
-
-#: ../../plugins/modes/src/web/schedule/schedule.tsx
-msgid "「时间胶囊」立即建立主题但严格封存正文，直到到期自动解封。"
-msgstr "Time capsules publish immediately with sealed content until unlock time."
 
 #: app/lib/config-schema-i18n.ts
 msgid "「有用」的热度"
@@ -627,14 +643,6 @@ msgstr "Bot name"
 msgid "Bot、Webhook 与 AI 辅助"
 msgstr "Bots, webhooks & AI assist"
 
-#: app/lib/config-schema-i18n.ts
-msgid "Dusk（暗）"
-msgstr "Dusk (dark)"
-
-#: app/lib/config-schema-i18n.ts
-msgid "Frost（亮）"
-msgstr "Frost (light)"
-
 #: app/lib/admin-catalog.ts
 msgid "HTTP 入口与路由分发"
 msgstr "HTTP ingress & routing"
@@ -666,10 +674,6 @@ msgstr "Markdown parsing & sanitization"
 #: ../../plugins/integrations/src/agents/web/agents/agents.tsx
 msgid "MCP Streamable HTTP 接口"
 msgstr "MCP Streamable HTTP endpoint"
-
-#: app/lib/config-schema-i18n.ts
-msgid "Nord（暗）"
-msgstr "Nord (dark)"
 
 #: app/lib/plugin-install.ts
 msgid "npm 上没有这个包或版本"
@@ -722,10 +726,6 @@ msgid "Redis 连通性检查"
 msgstr "Redis ping"
 
 #: app/lib/config-schema-i18n.ts
-msgid "Sand（亮）"
-msgstr "Sand (light)"
-
-#: app/lib/config-schema-i18n.ts
 msgid "SEO 摘要"
 msgstr "SEO meta description"
 
@@ -776,6 +776,10 @@ msgstr "TL1 required read time (seconds)"
 #: ../../plugins/moderation/src/web/trust/trust.tsx
 msgid "TL1 解锁外链权限"
 msgstr "TL1 unlocks external links"
+
+#: app/lib/permission-labels.ts
+msgid "TL1 起自动解锁"
+msgstr "Unlocked at TL1"
 
 #: app/lib/config-schema-i18n.ts
 msgid "TL2 所需发帖数"
@@ -967,6 +971,10 @@ msgstr "Download and review"
 #: ../../packages/ui/src/api-errors.ts
 msgid "不允许跨站请求"
 msgstr "Cross-site requests are not allowed"
+
+#: app/lib/config-schema-i18n.ts
+msgid "不再使用"
+msgstr "Not used"
 
 #: app/lib/config-schema-i18n.ts
 msgid "不加密（只用于本机中继）"
@@ -1193,7 +1201,11 @@ msgstr "Thread collections"
 
 #: app/lib/admin-catalog.ts
 msgid "主题玩法"
-msgstr "Topic types"
+msgstr "Thread types"
+
+#: ../../plugins/modes/src/web/schedule/schedule.tsx
+msgid "主题立即发布，正文到时间才解封。"
+msgstr "The thread appears now; its text unlocks later."
 
 #: app/lib/permission-labels.ts
 msgid "主题锁定后不可"
@@ -1245,6 +1257,7 @@ msgstr "Events"
 msgid "事件 Webhook"
 msgstr "Event Webhooks"
 
+#: app/components/admin/theme-field.tsx
 #: app/components/shell/theme-picker.tsx
 msgid "亮色"
 msgstr "Light"
@@ -1290,10 +1303,6 @@ msgstr "New actions only"
 msgid "仅影响新通知"
 msgstr "New notifications only"
 
-#: ../../plugins/social/src/web/messages/conversation.tsx
-msgid "仅提交这一条私信的内容与发送者供审核，版主无法查看会话中的其他消息。"
-msgstr "Only this message and sender are shared for review."
-
 #: app/routes/admin-boards.tsx
 msgid "仅支持小写字母、数字和连字符"
 msgstr "Use lowercase letters, digits, and hyphens only"
@@ -1309,6 +1318,14 @@ msgstr "Threads only"
 #: app/routes/admin-category.tsx
 msgid "仅管理员"
 msgstr "Admins only"
+
+#: app/lib/permission-labels.ts
+msgid "仅限权重低于自己的角色和账号，管理员不受限"
+msgstr "Only roles and accounts ranking below you (admins unrestricted)"
+
+#: app/lib/permission-labels.ts
+msgid "仅限权重低于自己的账号"
+msgstr "Only accounts ranking below you"
 
 #: ../../plugins/integrations/src/agents/web/agents/agents.tsx
 msgid "仍要关闭"
@@ -1374,7 +1391,7 @@ msgstr "Conversations"
 
 #: app/lib/admin-catalog.ts
 msgid "会话、OIDC 与二次验证"
-msgstr "Sessions, OIDC & sudo"
+msgstr "Sessions, OIDC & re-verification"
 
 #: ../../plugins/social/src/web/messages/conversation.tsx
 msgid "会话操作"
@@ -1457,10 +1474,6 @@ msgstr "While you were away"
 msgid "使用"
 msgstr "Used"
 
-#: ../../plugins/integrations/src/agents/web/agents/agents.tsx
-msgid "使用下方生成的 plx_... 访问令牌作为 Bearer Token 即可调用发帖与搜索工具。"
-msgstr "Pass a plx_... token below as a Bearer token to call tools."
-
 #: app/components/admin/module-facts.tsx
 msgid "依赖"
 msgstr "Depends on"
@@ -1509,10 +1522,6 @@ msgstr "Save profile"
 msgid "保存配置"
 msgstr "Save config"
 
-#: app/lib/config-schema-i18n.ts
-msgid "保留以兼容旧配置"
-msgstr "Kept for legacy config compatibility"
-
 #: ../../plugins/moderation/src/web/trust/trust.tsx
 #: app/lib/admin-catalog.ts
 #: app/lib/permission-labels.ts
@@ -1551,10 +1560,6 @@ msgstr "Changed"
 #: ../../plugins/core/src/auth/web/accounts/account-settings.tsx
 msgid "修改密码"
 msgstr "Change password"
-
-#: ../../plugins/core/src/auth/web/accounts/account-settings.tsx
-msgid "修改密码后，其他已登录设备将自动退出登录。"
-msgstr "Signs out all other devices."
 
 #: ../../plugins/moderation/src/web/moderation/moderation-page.tsx
 #: ../../plugins/moderation/src/web/moderation/user-ban-tab.tsx
@@ -1759,14 +1764,6 @@ msgctxt "verb"
 msgid "关注"
 msgstr "Follow"
 
-#: app/lib/permission-labels.ts
-msgid "关注或取消关注其他用户与版块"
-msgstr "Follow or unfollow users and categories"
-
-#: app/lib/permission-labels.ts
-msgid "关注或取消关注其他联邦实例账号"
-msgstr "Follow or unfollow remote Fediverse accounts"
-
 #: ../../plugins/social/src/web/follows/follow.tsx
 msgid "关注提醒"
 msgstr "Follow notifications"
@@ -1813,25 +1810,25 @@ msgstr "Close thread"
 msgid "关闭划词批注"
 msgstr "Disable selection annotations"
 
+#: app/lib/config-schema-i18n.ts
+msgid "关闭前请确认外部登录和非本地管理员可用"
+msgstr "Check that OIDC and a non-local admin work first"
+
 #: app/routes/thread-new.tsx
 msgid "关闭发布主题"
 msgstr "Close new thread"
 
 #: app/lib/config-schema-i18n.ts
-msgid "关闭后仅禁用邮箱登录/注册；请确保 OIDC 与非本地管理员可用"
-msgstr "Disables email sign-in/up; keep OIDC and a non-local admin available"
-
-#: app/lib/config-schema-i18n.ts
 msgid "关闭后保留已有数据"
 msgstr "Existing data is kept when turned off"
-
-#: ../../plugins/integrations/src/agents/web/agents/agents.tsx
-msgid "关闭后将无法再次查看该密钥，如需使用需重新生成。"
-msgstr "You won’t see this secret again; regenerate if lost."
 
 #: app/lib/config-schema-i18n.ts
 msgid "关闭后已创建的 Bot 令牌同步失效"
 msgstr "Disabling invalidates existing bot tokens"
+
+#: ../../plugins/integrations/src/agents/web/agents/agents.tsx
+msgid "关闭后无法再次查看。"
+msgstr "You won’t be able to see it again."
 
 #: app/routes/category.tsx
 msgid "关闭提示"
@@ -1852,6 +1849,14 @@ msgstr "Dismiss error"
 #: app/routes/admin-overview.tsx
 msgid "其中 {quarantined} 个因安全问题停用"
 msgstr "{quarantined} stopped for security reasons"
+
+#: ../../plugins/modes/src/web/wiki/wiki.tsx
+msgid "其他成员将不能再编辑主楼。"
+msgstr "Others will no longer be able to edit it."
+
+#: ../../plugins/core/src/auth/web/accounts/account-settings.tsx
+msgid "其他设备会退出登录。"
+msgstr "Signs out your other devices."
 
 #: app/lib/admin-catalog.ts
 msgid "内存 / Redis 缓存"
@@ -1963,10 +1968,6 @@ msgstr "Set secret {key}"
 #: app/lib/admin-catalog.ts
 msgid "写入密钥 {key}（客户端加密）"
 msgstr "Set secret {key} (client-encrypted)"
-
-#: app/lib/config-schema-i18n.ts
-msgid "写入时自动失效"
-msgstr "Invalidated automatically on writes"
 
 #: app/lib/permission-labels.ts
 msgid "写入限频"
@@ -2105,10 +2106,6 @@ msgid "创建分叉主题"
 msgstr "Create forked thread"
 
 #: app/lib/permission-labels.ts
-msgid "创建和管理自己的收藏夹"
-msgstr "Create and manage own collections"
-
-#: app/lib/permission-labels.ts
 msgid "创建或停用自己的 AI Bot 账号"
 msgstr "Create or disable own AI bot accounts"
 
@@ -2120,9 +2117,17 @@ msgstr "Create collections"
 msgid "创建版块"
 msgstr "Create category"
 
+#: app/routes/login.tsx
+msgid "创建管理员账号"
+msgstr "Create administrator account"
+
 #: ../../plugins/social/src/web/messages/messages-page.tsx
 msgid "创建群聊"
 msgstr "Create group"
+
+#: app/routes/login.tsx
+msgid "初始化管理员"
+msgstr "Initial admin setup"
 
 #: ../../plugins/integrations/src/agents/web/agents/agents.tsx
 #: ../../plugins/posts/src/annotations/web/annotations.tsx
@@ -2154,6 +2159,10 @@ msgstr "Delete any reply"
 msgid "删除内容"
 msgstr "Delete content"
 
+#: ../../plugins/moderation/src/web/moderation/moderation-page.tsx
+msgid "删除内容并处理举报，无法撤销。"
+msgstr "Deletes the content and resolves the report. This can’t be undone."
+
 #: app/components/admin/module-nav.tsx
 msgid "删除分组 {name}"
 msgstr "Delete group {name}"
@@ -2165,6 +2174,10 @@ msgstr "Delete the group {doomedName}?"
 #: app/components/composer/rich-editor.tsx
 msgid "删除列"
 msgstr "Delete column"
+
+#: ../../plugins/modes/src/web/schedule/schedule.tsx
+msgid "删除后无法恢复。"
+msgstr "This can’t be undone."
 
 #: app/lib/admin-catalog.ts
 #: app/routes/admin-plugin.tsx
@@ -2252,6 +2265,10 @@ msgstr "Remove option {number}"
 #: app/components/admin/members.tsx
 msgid "到 {0}"
 msgstr "until {0}"
+
+#: ../../plugins/modes/src/web/schedule/schedule.tsx
+msgid "到时间才发布，此前仅自己可见。"
+msgstr "Only you can see it until then."
 
 #: app/components/admin/rows.tsx
 #: app/components/forum/role-manager.tsx
@@ -2413,6 +2430,10 @@ msgstr "The notes category cannot be deleted"
 msgid "包名或版本号格式不正确"
 msgstr "The package name or version is not valid"
 
+#: app/components/shell/user-menu.tsx
+msgid "包括当前浏览器。"
+msgstr "Including this browser."
+
 #: ../../packages/ui/src/api-errors.ts
 msgid "匿名主题不支持悬赏"
 msgstr "Bounties aren’t supported on anonymous threads"
@@ -2458,10 +2479,6 @@ msgstr "Account grants"
 #: app/components/admin/permission-check.tsx
 msgid "单独授权 {grants} 项"
 msgstr "Account grants: {grants}"
-
-#: app/components/palette/command-palette.tsx
-msgid "即时搜索至少需要 2 个字符，回车可前往完整搜索页。"
-msgstr "Type 2+ characters for instant search, or press Enter for full search."
 
 #: app/components/admin/installed-versions.tsx
 msgid "卸载"
@@ -2613,10 +2630,6 @@ msgstr "Requires verified email before posting; skipped if mail fails"
 msgid "发帖与回复"
 msgstr "Posts & replies"
 
-#: app/lib/permission-labels.ts
-msgid "发帖或编辑时携带外部 http(s) 链接（TL1 起自动解锁）"
-msgstr "Include external http(s) links (unlocked at TL1)"
-
 #: ../../packages/ui/src/api-errors.ts
 msgid "发帖超过 {minutes} 分钟，无法添加投票"
 msgstr "Polls can’t be added after {minutes} min"
@@ -2645,10 +2658,6 @@ msgstr "Post reply"
 #: ../../plugins/posts/src/bounty/web/bounty.tsx
 msgid "发表回复奖励"
 msgstr "Reply reward"
-
-#: app/lib/permission-labels.ts
-msgid "发起会话和发送私信消息"
-msgstr "Start conversations and send direct messages"
 
 #: ../../plugins/posts/src/bounty/web/bounty.tsx
 msgid "发起悬赏托管"
@@ -2773,14 +2782,6 @@ msgstr "Unfollow this remote account?"
 msgid "取消协作"
 msgstr "Disable Wiki"
 
-#: ../../plugins/modes/src/web/wiki/wiki.tsx
-msgid "取消后其他成员将无法继续直接编辑此主楼内容。"
-msgstr "Others will no longer be able to edit the opening post."
-
-#: ../../plugins/modes/src/web/schedule/schedule.tsx
-msgid "取消后该定时内容将被移除且不会自动发布，无法恢复。"
-msgstr "Permanently removes this scheduled post."
-
 #: ../../plugins/modes/src/web/schedule/schedule.tsx
 msgid "取消并放回草稿"
 msgstr "Cancel & return to drafts"
@@ -2801,10 +2802,6 @@ msgstr "Cancel reminder"
 msgid "取消点赞"
 msgstr "Unlike"
 
-#: app/components/forum/post.tsx
-msgid "取消编辑将还原为修改前的内容。"
-msgstr "Restores the last saved version."
-
 #: app/routes/thread.tsx
 msgid "取消置顶"
 msgstr "Unpin"
@@ -2820,6 +2817,10 @@ msgstr "Invalid semver range (e.g. <1.2.3)"
 #: app/components/admin/permission-check.tsx
 msgid "只持有这个角色的成员"
 msgstr "A member holding only this role"
+
+#: ../../plugins/integrations/src/agents/web/agents/agents.tsx
+msgid "只显示这一次，请立即复制。"
+msgstr "Copy it now. It’s shown only once."
 
 #: ../../packages/ui/src/api-errors.ts
 msgid "只有主楼可以设为 Wiki 协作楼"
@@ -2838,10 +2839,6 @@ msgstr "Only the thread author or a moderator can accept an answer"
 msgid "只能封禁角色权重低于你的账号"
 msgstr "You can only ban accounts whose role ranks below yours"
 
-#: app/lib/permission-labels.ts
-msgid "只能封禁角色权重低于自己的账号，管理员不能被封禁"
-msgstr "Only accounts ranking below you; admins cannot be banned"
-
 #: ../../packages/ui/src/api-errors.ts
 msgid "只能授予你自己拥有的权限"
 msgstr "You can only grant permissions you hold yourself"
@@ -2849,10 +2846,6 @@ msgstr "You can only grant permissions you hold yourself"
 #: ../../packages/ui/src/api-errors.ts
 msgid "只能管理权重低于你的角色和账号"
 msgstr "You can only manage roles and accounts that rank below you"
-
-#: app/lib/permission-labels.ts
-msgid "只能管理权重低于自己的角色和账号，且只能授予自己拥有的权限（管理员不受限）"
-msgstr "Only roles and accounts ranking below you, and permissions you hold (admins unrestricted)"
 
 #: app/routes/admin-category.tsx
 msgid "只读"
@@ -2869,10 +2862,6 @@ msgstr "Upgradable"
 #: app/components/admin/market-browser.tsx
 msgid "可升级（{upgradable}）"
 msgstr "Upgradable ({upgradable})"
-
-#: ../../plugins/modes/src/web/schedule/schedule.tsx
-msgid "可在发帖或回复工具栏中设置定时发布或时间胶囊。"
-msgstr "Schedule posts or create time capsules from the composer toolbar."
 
 #: ../../plugins/posts/src/collections/web/collection-page.tsx
 msgid "可在帖子「⋯」菜单中收藏"
@@ -2944,6 +2933,10 @@ msgstr "Also sign out of IdP"
 #: app/routes/home.tsx
 msgid "名称"
 msgstr "Name"
+
+#: app/routes/admin-ops.tsx
+msgid "向离开一段时间且有新内容的订阅用户发信，无法撤回。"
+msgstr "Emails away subscribers who have unread activity. This can’t be undone."
 
 #: app/lib/admin-catalog.ts
 msgid "否"
@@ -3155,17 +3148,9 @@ msgstr "Insert row below"
 msgid "在右侧插入列"
 msgstr "Insert column to the right"
 
-#: app/lib/permission-labels.ts
-msgid "在帖子中上传图片和文件"
-msgstr "Upload images and files in posts"
-
 #: ../../plugins/notifications/src/web/push/push-settings.tsx
 msgid "在当前设备接收推送"
 msgstr "Push notifications on this device"
-
-#: app/lib/permission-labels.ts
-msgid "在投票帖中选择或修改选项"
-msgstr "Cast or change votes in polls"
 
 #. placeholder {0}: parsed.text
 #: app/components/palette/command-palette.tsx
@@ -3187,6 +3172,10 @@ msgstr "View in catalog"
 #: app/lib/admin-catalog.ts
 msgid "在线人数"
 msgstr "Online count"
+
+#: ../../plugins/modes/src/web/schedule/schedule.tsx
+msgid "在编辑器工具栏里设置。"
+msgstr "Set one up from the composer toolbar."
 
 #: app/lib/permission-labels.ts
 msgid "在自己发布的主题或动态上附加投票"
@@ -3487,6 +3476,10 @@ msgstr "Live push: Off"
 msgid "实时推送：开"
 msgstr "Live push: On"
 
+#: ../../plugins/modes/src/web/live/live.tsx
+msgid "实时推送会停止，并自动回复一份回顾。"
+msgstr "Stops live updates and posts a recap reply."
+
 #: app/routes/admin-role.tsx
 msgid "实际允许"
 msgstr "Allowed"
@@ -3523,10 +3516,6 @@ msgstr "Moderation queue"
 #: app/routes/admin.tsx
 msgid "审计"
 msgstr "Audit"
-
-#: app/lib/permission-labels.ts
-msgid "审计匿名树洞帖中的匿名马甲与真实成员对应关系"
-msgstr "View real authors behind anonymous aliases"
 
 #: app/lib/plugin-install.ts
 msgid "审阅已过期，请重新获取"
@@ -3656,17 +3645,9 @@ msgstr "Toggle wiki mode on others’ opening posts"
 msgid "将删除所有版本的代码，数据表、配置和密钥保留。"
 msgstr "Removes all version code; tables, config, and secrets remain."
 
-#: app/routes/admin-ops.tsx
-msgid "将立即向离开一段时间、且有新内容可看的订阅用户发送摘要邮件，发出后无法撤回。"
-msgstr "Emails a digest to away subscribers with unread activity. Cannot be undone."
-
-#: app/routes/admin-ops.tsx
-msgid "将重建全站搜索索引，期间可能增加数据库负载。"
-msgstr "Rebuilds the search index; may briefly increase DB load."
-
-#: app/routes/admin-ops.tsx
-msgid "将重新统计主题与版块计数，期间可能产生短暂查询压力。"
-msgstr "Recounts thread and category totals; may briefly increase DB load."
+#: app/components/admin/sudo-panel.tsx
+msgid "将跳转到 {oidcLabel} 验证，未保存的密钥需要重填。"
+msgstr "You’ll verify at {oidcLabel}. Unsaved secrets need to be entered again."
 
 #: app/components/admin/role-form.tsx
 msgid "小写字母开头，只含小写字母、数字和连字符"
@@ -3770,6 +3751,7 @@ msgid "已停止维护"
 msgstr "No longer maintained"
 
 #: ../../plugins/integrations/src/agents/web/agents/agents.tsx
+#: app/lib/admin-catalog.ts
 msgid "已停用"
 msgstr "Disabled"
 
@@ -3833,6 +3815,7 @@ msgid "已吊销"
 msgstr "Revoked"
 
 #: ../../plugins/integrations/src/agents/web/agents/agents.tsx
+#: app/lib/admin-catalog.ts
 msgid "已启用"
 msgstr "Enabled"
 
@@ -4046,6 +4029,10 @@ msgstr "Post report"
 msgid "帖子功能"
 msgstr "Post features"
 
+#: app/components/composer/composer.tsx
+msgid "帖子已更新，没保存的修改未自动填入"
+msgstr "Unsaved changes not restored: the post has since changed"
+
 #: app/components/palette/command-palette.tsx
 msgid "帖子搜索暂不可用"
 msgstr "Post search is currently unavailable"
@@ -4065,6 +4052,10 @@ msgstr "Steady"
 #: ../../plugins/moderation/src/web/trust/trust.tsx
 msgid "应用等级"
 msgstr "Apply level"
+
+#: app/routes/admin-category.tsx
+msgid "应用预设会覆盖所有角色在本版块的设置"
+msgstr "Presets overwrite every role’s settings here"
 
 #: app/routes/admin-ops.tsx
 #: app/routes/admin-overview.tsx
@@ -4127,6 +4118,10 @@ msgstr "Translate"
 msgid "开放"
 msgstr "Open"
 
+#: app/lib/config-schema-i18n.ts
+msgid "开放语言"
+msgstr "Open languages"
+
 #: app/routes/admin-ops.tsx
 msgid "异常"
 msgstr "Error"
@@ -4164,14 +4159,6 @@ msgstr "Anonymous mode is disabled here"
 msgid "当前余额"
 msgstr "Balance"
 
-#: app/components/composer/composer.tsx
-msgid "当前内容包含复杂 Markdown 或原始 HTML，切换后可能丢失部分格式。建议先复制备份后再切换。"
-msgstr "Complex Markdown or raw HTML may lose formatting. Back it up before switching."
-
-#: app/components/forum/post.tsx
-msgid "当前内容尚未发送，取消后将收起回复框。"
-msgstr "Closes the reply box and discards your text."
-
 #: ../../plugins/posts/src/bounty/web/bounty.tsx
 msgid "当前可用积分"
 msgstr "Available points"
@@ -4184,10 +4171,6 @@ msgstr "Current password"
 msgid "当前密码不对"
 msgstr "The current password is wrong"
 
-#: app/components/shell/user-menu.tsx
-msgid "当前浏览器及其他所有已登录终端都将退出，需重新登录。"
-msgstr "Signs out this browser and all other devices."
-
 #: app/routes/admin-market-plugin.tsx
 msgid "当前版本"
 msgstr "Current"
@@ -4199,14 +4182,6 @@ msgstr "Filters are too narrow. Reset them and try again."
 #: app/components/admin/sudo-panel.tsx
 msgid "当前账号密码"
 msgstr "Current account password"
-
-#: ../../plugins/core/src/auth/web/accounts/account-settings.tsx
-msgid "当前账号通过外部身份源登录，邮箱、密码与安全设置请在对应的身份源管理。"
-msgstr "Managed by your external identity provider."
-
-#: app/components/admin/sudo-panel.tsx
-msgid "当前账号需要通过 {oidcLabel} 完成验证，未保存的非密钥配置会尝试暂存并在返回后恢复。"
-msgstr "Verify with {oidcLabel}. Unsaved non-secret config is stashed on redirect."
 
 #: ../../plugins/modes/src/web/schedule/schedule.tsx
 msgid "待发布的定时内容"
@@ -4315,9 +4290,13 @@ msgstr "Bounty active"
 #: app/lib/roles.ts
 #: app/routes/admin-role.tsx
 #: app/routes/admin.tsx
-#: app/routes/home.tsx
 msgid "成员"
 msgstr "Member"
+
+#: app/routes/home.tsx
+msgctxt "statistic"
+msgid "成员"
+msgstr "Members"
 
 #: app/lib/admin-catalog.ts
 msgid "成员关注"
@@ -4377,10 +4356,6 @@ msgid "所有回复会一并删除。"
 msgstr "Deletes all replies too."
 
 #: app/lib/permission-labels.ts
-msgid "手动指定或重置成员的信任等级"
-msgstr "Set or reset members’ trust levels"
-
-#: app/lib/permission-labels.ts
 msgid "打开 /admin，查看用户列表并修改品牌图片"
 msgstr "Access /admin, view users, and update brand assets"
 
@@ -4395,9 +4370,14 @@ msgid "执行失败：{0}"
 msgstr "Failed: {0}"
 
 #: app/lib/admin-catalog.ts
+msgid "执行失败：{error}"
+msgstr "Failed: {error}"
+
+#: app/lib/admin-catalog.ts
 msgid "执行定时任务"
 msgstr "Run scheduled jobs"
 
+#: app/lib/admin-catalog.ts
 #: app/routes/admin-ops.tsx
 msgid "执行成功"
 msgstr "Succeeded"
@@ -4449,10 +4429,6 @@ msgstr "A poll needs {min} to {max} options"
 msgid "折叠版块栏"
 msgstr "Collapse categories"
 
-#: app/routes/admin-overview.tsx
-msgid "报错，或启动 ≥ 200 ms / 运行 ≥ 100 ms"
-msgstr "Errors, startup ≥ 200 ms, or runtime ≥ 100 ms"
-
 #: app/components/admin/permission-check.tsx
 msgid "拒绝"
 msgstr "Denied"
@@ -4481,10 +4457,6 @@ msgstr "Press Enter to add @{typedNow}"
 #: app/routes/admin-plugins.tsx
 msgid "按包名安装"
 msgstr "Install by package name"
-
-#: app/routes/admin-ops.tsx
-msgid "按实际帖子重新统计主题回复数与版块主题数"
-msgstr "Recount thread replies and category totals from posts"
 
 #: app/routes/search.tsx
 msgid "按版块筛选"
@@ -4520,10 +4492,6 @@ msgstr "Sort"
 msgid "排序必须是整数"
 msgstr "The order must be an integer"
 
-#: app/routes/admin-ops.tsx
-msgid "探测连接与延迟"
-msgstr "Check connectivity & latency"
-
 #: ../../packages/ui/src/api-errors.ts
 msgid "接口不存在"
 msgstr "Endpoint not found"
@@ -4552,7 +4520,7 @@ msgstr "Submit module"
 
 #: ../../packages/ui/src/api-errors.ts
 msgid "提交的内容过大"
-msgstr "The submitted content is too large"
+msgstr "Content is too large"
 
 #: app/lib/resilient-fetch.ts
 msgid "提交的内容过大，请精简后重试。"
@@ -4568,7 +4536,7 @@ msgstr "People mentioned"
 
 #: app/lib/admin-catalog.ts
 msgid "提权会话"
-msgstr "Sudo session"
+msgstr "Verification session"
 
 #: app/components/composer/rich-editor.tsx
 msgid "插入表格"
@@ -4963,10 +4931,6 @@ msgstr "Newly posted"
 msgid "新密码"
 msgstr "New password"
 
-#: app/lib/permission-labels.ts
-msgid "新建、编辑、排序和删除版块"
-msgstr "Create, edit, reorder, and delete categories"
-
 #: app/components/admin/module-nav.tsx
 msgid "新建分组"
 msgstr "New group"
@@ -5269,6 +5233,7 @@ msgstr "Not reported"
 msgid "暂未接入"
 msgstr "Not connected"
 
+#: app/components/admin/theme-field.tsx
 #: app/components/shell/theme-picker.tsx
 msgid "暗色"
 msgstr "Dark"
@@ -5284,10 +5249,6 @@ msgstr "Change avatar"
 #: app/routes/verify-email.tsx
 msgid "更换邮箱"
 msgstr "Change email"
-
-#: ../../plugins/core/src/auth/web/accounts/account-settings.tsx
-msgid "更换邮箱后，需前往新邮箱点击验证链接确认后才能恢复全部权限。"
-msgstr "Verify the new address via the link we send to restore full access."
 
 #: app/lib/admin-catalog.ts
 msgid "更改恶意模块自动停用"
@@ -5305,10 +5266,6 @@ msgstr "Earlier messages"
 #: ../../plugins/notifications/src/web/notifications/panel.tsx
 msgid "更早的通知"
 msgstr "Older notifications"
-
-#: app/components/composer/composer.tsx
-msgid "有一份没保存的修改，但帖子在那之后又被改过，所以没有自动填入"
-msgstr "Unsaved draft skipped — post was edited more recently"
 
 #: app/components/admin/market-parts.tsx
 msgid "有召回提示"
@@ -5342,10 +5299,6 @@ msgstr "Valid until {expires}"
 msgid "有未读内容"
 msgstr "Has unread content"
 
-#: app/components/admin/replacement-choices.tsx
-msgid "有模块可以替换以下组件，选择由谁显示。"
-msgstr "Modules can replace these components. Choose which one renders each."
-
 #: ../../plugins/posts/src/web/reactions/reactions.tsx
 msgid "有用"
 msgstr "Helpful"
@@ -5369,6 +5322,10 @@ msgstr "Service unavailable. Try again later."
 #: app/routes/admin-overview.tsx
 msgid "服务状态"
 msgstr "Service status"
+
+#: app/routes/admin-ops.tsx
+msgid "期间数据库负载会升高。"
+msgstr "Database load will rise while it runs."
 
 #: app/components/admin/fields.tsx
 #: app/components/admin/rows.tsx
@@ -5594,10 +5551,6 @@ msgstr "How to fix"
 #: app/routes/admin-overview.tsx
 msgid "查看完整审计"
 msgstr "View full audit"
-
-#: app/lib/permission-labels.ts
-msgid "查看审核队列、处理举报和查看审核记录"
-msgstr "View moderation queue, resolve reports, and view log"
 
 #: app/components/forum/post.tsx
 msgid "查看帖子现在的内容（再次保存会用你的内容替换它）"
@@ -5910,10 +5863,6 @@ msgstr "Keeps the post and replies."
 msgid "正文行内批注"
 msgstr "Inline post annotations"
 
-#: ../../plugins/moderation/src/web/moderation/moderation-page.tsx
-msgid "此操作将删除被举报目标并标记举报为已处理，无法撤销。"
-msgstr "Deletes the content and resolves the report. Cannot be undone."
-
 #: app/routes/plugin-page.tsx
 msgid "此模块页面暂时不可用，请刷新页面后重试。"
 msgstr "Module page unavailable. Refresh and try again."
@@ -6086,7 +6035,7 @@ msgstr "Browse latest discussions"
 
 #: ../../plugins/modes/src/web/schedule/schedule.tsx
 msgid "浏览器不允许复制，请手动选中"
-msgstr "The browser did not allow copying; select the text instead"
+msgstr "Copy blocked. Select the text instead."
 
 #: ../../plugins/notifications/src/web/push/push-settings.tsx
 msgid "浏览器已拒绝通知权限，请前往浏览器站点设置中重新允许。"
@@ -6215,8 +6164,8 @@ msgid "清除设置"
 msgstr "Clear"
 
 #: app/lib/config-schema-i18n.ts
-msgid "渲染结果条数"
-msgstr "Rendered cache size"
+msgid "渲染缓存条数"
+msgstr "Rendered post cache size"
 
 #: app/components/admin/permission-check.tsx
 #: app/lib/roles.ts
@@ -6253,10 +6202,6 @@ msgstr "Likes & “Helpful”"
 msgid "点赞的热度"
 msgstr "Like weight"
 
-#: app/lib/permission-labels.ts
-msgid "点赞等回应"
-msgstr "Likes and other reactions"
-
 #: app/lib/home.ts
 msgid "热门"
 msgstr "Hot"
@@ -6277,6 +6222,10 @@ msgstr "Buzzing"
 #: app/lib/roles.ts
 msgid "版主"
 msgstr "Moderator"
+
+#: ../../plugins/social/src/web/messages/conversation.tsx
+msgid "版主只能看到这一条消息。"
+msgstr "Moderators only see this message."
 
 #: ../../plugins/modes/src/web/anonymous/anonymous.tsx
 msgid "版主审计：查看真身"
@@ -6346,7 +6295,7 @@ msgstr "That category slug is already in use"
 
 #: app/lib/admin-catalog.ts
 msgid "版块热度"
-msgstr "Board weather"
+msgstr "Category weather"
 
 #: app/lib/admin-catalog.ts
 msgid "版块热度天气"
@@ -6405,6 +6354,10 @@ msgstr "Generate token"
 #: ../../plugins/integrations/src/agents/web/agents/agents.tsx
 msgid "生成摘要失败"
 msgstr "Summary failed"
+
+#: ../../plugins/integrations/src/agents/web/agents/agents.tsx
+msgid "用下方的访问令牌作为 Bearer Token。"
+msgstr "Use a token below as the Bearer token."
 
 #: app/routes/login.tsx
 msgid "用外部账号登录"
@@ -6654,10 +6607,6 @@ msgstr "Keywords for similar discussions"
 msgid "看不到这个版块"
 msgstr "Cannot see this category"
 
-#: app/lib/permission-labels.ts
-msgid "看到版块及其中的主题"
-msgstr "See categories and their threads"
-
 #: ../../packages/ui/src/overlay.tsx
 msgid "知道了"
 msgstr "OK"
@@ -6671,6 +6620,14 @@ msgstr "OK"
 #: app/components/admin/rows.tsx
 msgid "确认"
 msgstr "Confirm"
+
+#: app/lib/admin-catalog.ts
+msgid "确认了删除数据的 SQL"
+msgstr "Confirmed destructive SQL"
+
+#: app/lib/admin-catalog.ts
+msgid "确认了来源变更"
+msgstr "Confirmed source change"
 
 #: ../../plugins/moderation/src/web/moderation/user-ban-tab.tsx
 msgid "确认修改"
@@ -6687,6 +6644,10 @@ msgstr "Disable"
 #: ../../plugins/integrations/src/agents/web/agents/agents.tsx
 msgid "确认删除"
 msgstr "Confirm delete"
+
+#: app/lib/admin-catalog.ts
+msgid "确认删除数据的 SQL"
+msgstr "Destructive SQL confirmed"
 
 #: ../../plugins/moderation/src/web/moderation/moderation-page.tsx
 msgid "确认删除整个主题？"
@@ -6743,7 +6704,7 @@ msgstr "Grant"
 
 #: app/components/forum/role-manager.tsx
 msgid "确认撤销"
-msgstr "Confirm Revoke"
+msgstr "Confirm revoke"
 
 #: ../../plugins/core/src/auth/web/accounts/account-settings.tsx
 #: app/routes/reset-password.tsx
@@ -6753,6 +6714,10 @@ msgstr "Confirm new password"
 #: app/components/admin/members.tsx
 msgid "确认更新"
 msgstr "Update"
+
+#: app/lib/admin-catalog.ts
+msgid "确认来源变更"
+msgstr "Source change confirmed"
 
 #: app/routes/admin-plugin-install.tsx
 msgid "确认来源变更并继续升级"
@@ -6861,8 +6826,8 @@ msgid "积分与悬赏流水"
 msgstr "Points & bounty ledger"
 
 #: ../../plugins/posts/src/bounty/web/bounty.tsx
-msgid "积分将立即发放给 #{floorNumber} 楼答主 {winnerName}，操作不可撤回。"
-msgstr "Immediately transfers points to #{floorNumber} ({winnerName}). Cannot be undone."
+msgid "积分将立即发给 #{floorNumber} 楼 {winnerName}，无法撤销。"
+msgstr "Points go to {winnerName} (#{floorNumber}) immediately. This can’t be undone."
 
 #: app/lib/admin-catalog.ts
 #: app/lib/permission-labels.ts
@@ -7026,10 +6991,6 @@ msgstr "Filter by result"
 msgid "简介"
 msgstr "Description"
 
-#: ../../plugins/integrations/src/agents/web/agents/agents.tsx
-msgid "简体中文"
-msgstr "Simplified Chinese"
-
 #: app/components/shell/mobile-nav-drawer.tsx
 #: app/components/shell/rail/rail.tsx
 #: app/components/shell/user-menu.tsx
@@ -7135,10 +7096,6 @@ msgstr "Total earned"
 msgid "组件状态"
 msgstr "Components"
 
-#: ../../plugins/modes/src/web/live/live.tsx
-msgid "结束后将停止实时流并自动在主题下发表一份现场回顾纪要回复。"
-msgstr "Stops the live stream and posts a recap reply."
-
 #: app/routes/admin-audit.tsx
 msgid "结束日期"
 msgstr "End date"
@@ -7155,10 +7112,6 @@ msgstr "End live session and post recap?"
 #: app/routes/admin-user.tsx
 msgid "结果"
 msgstr "Result"
-
-#: app/routes/admin-ops.tsx
-msgid "结算过期悬赏并退积分"
-msgstr "Settle expired bounties & refund"
 
 #: app/routes/admin-role.tsx
 msgid "继承"
@@ -7452,16 +7405,16 @@ msgid "草稿同步"
 msgstr "Draft sync"
 
 #: app/components/dock/composer-dock.tsx
-msgid "草稿同步当前不可用，关闭回复抽屉后已输入内容将丢失。"
-msgstr "Draft sync unavailable — closing discards unsent text."
+msgid "草稿无法保存，关闭后内容会丢失。"
+msgstr "Drafts can’t be saved right now. Closing discards your text."
 
 #: app/components/dock/composer-dock.tsx
-msgid "草稿同步当前不可用，切换回复目标将丢弃未发送的内容。"
-msgstr "Draft sync unavailable — switching discards unsent text."
+msgid "草稿无法保存，切换后内容会丢失。"
+msgstr "Drafts can’t be saved right now. Switching discards your text."
 
 #: app/components/shell/mobile-stage-bar.tsx
 msgid "草稿未保存，关闭后当前内容将会丢失。"
-msgstr "This isn’t saved as a draft; closing it loses what you wrote."
+msgstr "Closing discards your text."
 
 #: ../../plugins/moderation/src/web/trust/trust.tsx
 msgid "获得反馈"
@@ -7552,10 +7505,6 @@ msgstr "Note on unbanning (optional)"
 #: ../../plugins/modes/src/web/schedule/schedule.tsx
 msgid "解封提醒我"
 msgstr "Remind me at unlock"
-
-#: ../../plugins/moderation/src/web/moderation/user-ban-tab.tsx
-msgid "解除后该成员将恢复正常发帖与互动权限。"
-msgstr "Restores normal posting and interaction access."
 
 #: ../../plugins/moderation/src/web/moderation/moderation-page.tsx
 #: ../../plugins/moderation/src/web/moderation/user-ban-tab.tsx
@@ -7759,10 +7708,9 @@ msgstr "Set up external sign-in first, or admins will be locked out"
 #: ../../plugins/moderation/src/web/moderation/moderation-page.tsx
 #: ../../plugins/notifications/src/web/notifications/notifications-page.tsx
 #: ../../plugins/social/src/web/messages/messages-page.tsx
-#: app/routes/admin.tsx
 #: app/routes/settings.tsx
 msgid "请先登录"
-msgstr "Please sign in first"
+msgstr "Sign in first"
 
 #: app/lib/admin-p4.ts
 msgid "请先重新填写受影响的密钥后再保存"
@@ -7779,11 +7727,11 @@ msgstr "Verify your identity to continue"
 
 #: ../../packages/ui/src/api-errors.ts
 msgid "请填写{name}"
-msgstr "Please enter the {name}"
+msgstr "Enter the {name}"
 
 #: app/components/composer/composer.tsx
 msgid "请填写内容"
-msgstr "Please enter content"
+msgstr "Content is required"
 
 #: ../../packages/ui/src/api-errors.ts
 msgid "请求内容无法解析"
@@ -7805,21 +7753,17 @@ msgstr "Request failed"
 msgid "请求方法不支持"
 msgstr "Method not supported"
 
-#: ../../plugins/integrations/src/agents/web/agents/agents.tsx
-msgid "请立即复制并妥善保存，关闭后将无法再次查看完整密钥。"
-msgstr "Copy this secret now — you won’t be able to view it again."
-
 #: app/components/admin/plugin-config-form.tsx
 msgid "请输入密钥"
 msgstr "Enter secret"
 
 #: ../../plugins/posts/src/annotations/web/annotations.tsx
 msgid "请输入批注内容"
-msgstr "Please enter an annotation"
+msgstr "Enter an annotation"
 
 #: ../../plugins/posts/src/forks/web/forks.tsx
 msgid "请输入有效的主题标题"
-msgstr "Please enter a valid thread title"
+msgstr "Enter a valid thread title"
 
 #: app/components/composer/rich-editor.tsx
 msgid "请输入有效的链接地址（支持 https:// 或 / 站内路径）"
@@ -7835,7 +7779,7 @@ msgstr "Choose an image"
 
 #: ../../plugins/modes/src/web/schedule/schedule.tsx
 msgid "请选择未来的有效时间"
-msgstr "Please choose a valid future date and time"
+msgstr "Choose a future date and time"
 
 #: ../../plugins/media/src/attachments/web/attachments/upload.tsx
 msgid "读取文件失败。"
@@ -7903,10 +7847,6 @@ msgstr "No verified email on account."
 msgid "账号状态"
 msgstr "Account status"
 
-#: app/lib/config-schema-i18n.ts
-msgid "超出后无法继续上传附件"
-msgstr "Uploads stop once the quota is reached"
-
 #: app/lib/admin-catalog.ts
 msgid "跨帖引用摘录"
 msgstr "Cross-post quote excerpts"
@@ -7942,6 +7882,14 @@ msgstr "Jump to page"
 msgid "跳转到指定页（第 {page} / {pages} 页）"
 msgstr "Jump to page (page {page} of {pages})"
 
+#: app/lib/admin-catalog.ts
+msgid "跳过了等待期"
+msgstr "Skipped cooldown"
+
+#: app/lib/admin-catalog.ts
+msgid "跳过等待期"
+msgstr "Cooldown skipped"
+
 #: app/components/admin/sudo-panel.tsx
 msgid "身份提供商不可用"
 msgstr "Identity provider unavailable"
@@ -7952,11 +7900,11 @@ msgstr "Authentication"
 
 #: app/lib/admin-catalog.ts
 msgid "身份验证失败"
-msgstr "Sudo denied"
+msgstr "Verification failed"
 
 #: app/lib/admin-catalog.ts
 msgid "身份验证通过"
-msgstr "Sudo granted"
+msgstr "Identity verified"
 
 #: app/routes/thread.tsx
 msgid "转为主题帖"
@@ -7993,6 +7941,10 @@ msgstr "Type a name or username"
 #: app/routes/thread-new.tsx
 msgid "输入标题"
 msgstr "Enter a title"
+
+#: app/components/palette/command-palette.tsx
+msgid "输入至少 2 个字符，或按回车搜索"
+msgstr "Type 2+ characters, or press Enter"
 
 #: ../../plugins/integrations/src/agents/web/agents/agents.tsx
 msgid "过期："
@@ -8099,7 +8051,7 @@ msgstr "Not fetched yet"
 
 #: app/routes/market.tsx
 msgid "还没有模块"
-msgstr "No plugins yet"
+msgstr "No modules yet"
 
 #: ../../packages/ui/src/api-errors.ts
 msgid "这一项已经被处理过了，请刷新页面"
@@ -8157,10 +8109,6 @@ msgstr "Review expired — fetch again."
 #: app/lib/permission-labels.ts
 msgid "进入管理后台"
 msgstr "Access admin"
-
-#: app/lib/config-schema-i18n.ts
-msgid "进程内存缓存上限"
-msgstr "In-process memory cache limit"
 
 #: ../../plugins/integrations/src/activitypub/web/activitypub/activitypub.tsx
 msgid "远程联邦账号"
@@ -8368,6 +8316,10 @@ msgstr "Email language"
 msgid "邮箱"
 msgstr "Email"
 
+#: ../../plugins/core/src/auth/web/accounts/account-settings.tsx
+msgid "邮箱和密码请到外部身份源修改。"
+msgstr "Change your email and password at your identity provider."
+
 #: ../../packages/ui/src/api-errors.ts
 msgid "邮箱地址无效"
 msgstr "Invalid email address"
@@ -8400,6 +8352,10 @@ msgstr "Email verification"
 msgid "部分可用"
 msgstr "Partly available"
 
+#: app/components/composer/composer.tsx
+msgid "部分格式可能丢失，建议先复制备份。"
+msgstr "Some formatting may be lost. Copy your text first."
+
 #: app/lib/admin-catalog.ts
 msgid "配置"
 msgstr "Configure"
@@ -8425,10 +8381,6 @@ msgstr "Config revision"
 #: app/lib/admin-catalog.ts
 msgid "配置版本 r{0}"
 msgstr "Config revision r{0}"
-
-#: ../../plugins/posts/src/web/solved/solved.tsx
-msgid "采纳 #{floorNumber} 楼（{authorName}）为最佳答案后，托管的 {bountyAmount} 积分将立即发放给答主，操作不可撤回。"
-msgstr "Accepting #{floorNumber} ({authorName}) immediately transfers the {bountyAmount} pts bounty. Cannot be undone."
 
 #: ../../plugins/posts/src/web/solved/solved.tsx
 #: app/lib/hotkeys.ts
@@ -8478,10 +8430,6 @@ msgstr "Rename group {name}"
 #: ../../plugins/social/src/web/messages/conversation.tsx
 msgid "重命名群聊"
 msgstr "Rename group"
-
-#: app/lib/permission-labels.ts
-msgid "重命名群聊以及添加或移除群成员"
-msgstr "Rename groups and add or remove members"
 
 #: app/lib/admin-catalog.ts
 #: app/routes/admin-ops.tsx
@@ -8692,10 +8640,6 @@ msgstr "Confirm source change first"
 msgid "需关注的模块"
 msgstr "Modules to watch"
 
-#: ../../plugins/integrations/src/agents/web/agents/agents.tsx
-msgid "需启用访问令牌（PAT）并携带 plx_... Bearer Token 才可调用工具。"
-msgstr "Enable PAT and pass a plx_... Bearer token to call tools."
-
 #: app/lib/config-schema-i18n.ts
 msgid "需在 REDIS_CONNECTIONS 中声明"
 msgstr "Must be declared in REDIS_CONNECTIONS"
@@ -8703,6 +8647,10 @@ msgstr "Must be declared in REDIS_CONNECTIONS"
 #: app/lib/config-schema-i18n.ts
 msgid "需要"
 msgstr "Required"
+
+#: ../../plugins/integrations/src/agents/web/agents/agents.tsx
+msgid "需要先启用访问令牌（PAT）。"
+msgstr "Requires personal access tokens (PAT)."
 
 #: app/components/admin/market-parts.tsx
 msgid "需要其他版本的 Pluxum"
@@ -8796,10 +8744,6 @@ msgstr "Preview"
 msgid "预计发布："
 msgstr "Scheduled for:"
 
-#: app/routes/admin-category.tsx
-msgid "预设会重置所有角色（含自定义角色）在该版块的查看、发主题与回复覆盖"
-msgstr "Resets view, thread, and reply overrides for all roles in this category"
-
 #: app/components/admin/role-form.tsx
 msgid "颜色"
 msgstr "Color"
@@ -8819,6 +8763,10 @@ msgstr "Saturation and brightness"
 #: ../../plugins/moderation/src/web/moderation/moderation-page.tsx
 msgid "首帖"
 msgstr "Opening post"
+
+#: app/routes/login.tsx
+msgid "首次启动：此账号将成为站点管理员，创建后会自动进入管理后台。"
+msgstr "First-time setup: this account will become the site administrator and take you straight to Admin."
 
 #: app/lib/admin-catalog.ts
 msgid "首页「你离开期间」与摘要邮件"
@@ -8860,6 +8808,10 @@ msgstr "Verification expired — re-authenticate to continue."
 msgid "验证已过期，请重试"
 msgstr "Verification expired. Try again."
 
+#: ../../plugins/core/src/auth/web/accounts/account-settings.tsx
+msgid "验证新邮箱后才能恢复全部权限。"
+msgstr "Some features stay locked until you verify the new address."
+
 #: app/lib/admin-catalog.ts
 msgid "验证方式"
 msgstr "Method"
@@ -8870,7 +8822,7 @@ msgstr "Verification denied ({reason})"
 
 #: app/components/admin/sudo-panel.tsx
 msgid "验证身份"
-msgstr "Unlock sudo"
+msgstr "Verify identity"
 
 #: app/components/admin/sudo-panel.tsx
 msgid "验证身份后自动继续"
@@ -8915,7 +8867,7 @@ msgstr "Default"
 
 #: app/lib/config-schema-i18n.ts
 msgid "默认匿名版块"
-msgstr "Boards that are anonymous by default"
+msgstr "Categories anonymous by default"
 
 #: app/routes/admin-category.tsx
 msgid "默认可"
@@ -8934,5 +8886,9 @@ msgid "默认版主与管理员持有"
 msgstr "Held by moderators and admins by default"
 
 #: app/lib/config-schema-i18n.ts
-msgid "默认邮件语言"
-msgstr "Default email language"
+msgid "默认语言"
+msgstr "Default language"
+
+#: app/lib/config-schema-i18n.ts
+msgid "默认语言始终开放"
+msgstr "The default language is always on"

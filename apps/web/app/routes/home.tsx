@@ -351,7 +351,7 @@ function CommunityPanel({
 			<Panel className="flex flex-col divide-y divide-line">
 				<dl className="grid grid-cols-3 gap-2 px-4 py-4 text-center">
 					{[
-						[t`成员`, community.members],
+						[t({ message: '成员', context: 'statistic' }), community.members],
 						[t({ message: '主题', context: 'thread' }), threads],
 						[t`帖子`, posts],
 					].map(([label, value]) => (
@@ -580,13 +580,15 @@ function CategoryItem({ category: stored }: { category: CategoryDto }) {
 	const category = localizedCategory(stored, i18n.locale)
 	const threadCount = category.threadCount
 	const postCount = category.postCount
+	const threadsLabel = t`${threadCount} 主题`
+	const postsLabel = t`${postCount} 帖子`
 	return (
 		// Share the count column across rows so longer counts don't shift the badges or icons.
 		<li className="col-span-full grid grid-cols-subgrid">
 			<StageLink
 				to={`/c/${category.slug}`}
 				prefetch="intent"
-				title={`${t`${threadCount} 主题`}，${t`${postCount} 帖子`}`}
+				title={t`${threadsLabel}，${postsLabel}`}
 				className="hover:bg-hover active:bg-pressed col-span-full grid grid-cols-subgrid items-center px-3 py-2.5 transition-colors"
 			>
 				<span className="flex min-w-0 items-center gap-3">

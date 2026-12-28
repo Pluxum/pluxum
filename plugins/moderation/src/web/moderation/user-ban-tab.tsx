@@ -372,7 +372,6 @@ function UnbanForm({ user }: { user: UserProfileDto['user'] }) {
 				isOpen={confirming}
 				onOpenChange={setConfirming}
 				title={t`确认解除 ${displayName}（@${handle}）的封禁？`}
-				body={t`解除后该成员将恢复正常发帖与互动权限。`}
 				confirmLabel={t`确认解封`}
 				confirmTone="primary"
 				isPending={submitting}

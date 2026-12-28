@@ -59,6 +59,9 @@ jobs:
 
       - run: pnpm install --frozen-lockfile --ignore-scripts && pnpm rebuild esbuild
 
+      # --ignore-scripts also skips our own postinstall, which writes the route types lint needs.
+      - run: pnpm run postinstall
+
       - run: pnpm run verify
         env:
           FORUM_TEST_DATABASE_URL: postgres://postgres:test@127.0.0.1:5434/postgres

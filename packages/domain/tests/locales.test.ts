@@ -1,4 +1,4 @@
-import { describe, expect, it } from 'vitest'
+import { afterEach, describe, expect, it } from 'vitest'
 import {
 	CORE_LOCALES,
 	DEFAULT_LOCALE,
@@ -15,13 +15,14 @@ import {
 	pruneLocalizedMap,
 	pruneLocalizedStrings,
 	sanitizeLocalizedStrings,
-	SECONDARY_LOCALES,
+	siteLocale,
+	siteLocales,
+	setSiteLocales,
 } from '../src/locales.ts'
 
 describe('locales registry and negotiation', () => {
 	it('exposes consistent derived exports', () => {
 		expect(LOCALE_IDS).toEqual(LOCALES.map((locale) => locale.id))
-		expect(SECONDARY_LOCALES.every((locale) => locale.id !== DEFAULT_LOCALE)).toBe(true)
 		expect(CORE_LOCALES).toContain('zh-CN')
 		expect(CORE_LOCALES).toContain('en')
 		expect(localeMeta('en').intlTag).toBe('en-US')
@@ -65,7 +66,45 @@ describe('locales registry and negotiation', () => {
 	it('builds deduplicated fallback chains', () => {
 		expect(localeFallbackChain('zh-CN')).toEqual(['zh-CN', 'zh'])
 		expect(localeFallbackChain('en')).toEqual(['en', 'zh-CN'])
+		expect(localeFallbackChain('pt-PT')).toEqual(['pt-PT', 'pt', 'en', 'zh-CN'])
 		expect(localeFallbackChain('ja-JP')).toEqual(['ja-JP', 'ja', 'en', 'zh-CN'])
+	})
+})
+
+const headers = (values: Record<string, string>) => new Headers(values)
+
+describe('site languages', () => {
+	afterEach(() => setSiteLocales())
+
+	it('offers only the open languages, and the default to everyone else', () => {
+		setSiteLocales({ defaultLocale: 'pt-PT', locales: ['en'] })
+		// The default stays open even when its switch is off.
+		expect(siteLocales()).toEqual({ defaultLocale: 'pt-PT', locales: ['en', 'pt-PT'] })
+		expect(localeFromHeaders(headers({ cookie: 'forum_locale=zh-CN' }))).toBe('pt-PT')
+		expect(localeFromHeaders(headers({ 'accept-language': 'zh-CN' }))).toBe('pt-PT')
+		expect(localeFromHeaders(headers({ 'accept-language': 'en-GB' }))).toBe('en')
+		expect(localeFromHeaders(headers({ 'accept-language': 'pt-BR' }))).toBe('pt-PT')
+		expect(siteLocale('zh-CN')).toBe('pt-PT')
+		expect(siteLocale('en')).toBe('en')
+	})
+
+	it('reads an administrator text as written in the default language', () => {
+		setSiteLocales({ defaultLocale: 'en' })
+		const base = { name: 'General' }
+		const i18n = { 'zh-CN': { name: '综合' } }
+		expect(pickLocalizedFields(base, i18n, 'en')).toBe(base)
+		expect(pickLocalizedFields(base, i18n, 'zh-CN')).toEqual({ name: '综合' })
+		// A Portuguese reader gets the English base, not the Chinese translation.
+		expect(pickLocalizedFields(base, i18n, 'pt-PT')).toBe(base)
+		expect(pickLocalizedFields(base, { 'pt-PT': { name: 'Geral' } }, 'pt-PT')).toEqual({
+			name: 'Geral',
+		})
+	})
+
+	it('does not give an English reader Chinese in place of a Portuguese base', () => {
+		setSiteLocales({ defaultLocale: 'pt-PT' })
+		const base = { name: 'Geral' }
+		expect(pickLocalizedFields(base, { 'zh-CN': { name: '综合' } }, 'en')).toBe(base)
 	})
 })
 

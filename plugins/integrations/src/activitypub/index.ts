@@ -138,7 +138,6 @@ export class ForumActivityPubPlugin extends definePlugin({
 				{
 					node: ACTIVITYPUB_FOLLOW_NODE,
 					label: '跨站关注',
-					description: '关注或取消关注其他联邦实例账号',
 					default: 'member',
 					contextual: false,
 				},

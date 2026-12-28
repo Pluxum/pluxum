@@ -7,7 +7,7 @@
 
 [English](./README.md) | 简体中文
 
-[官网](https://pluxum.dev/zh) | [文档](https://pluxum.dev/zh/docs) | [模块目录](https://pluxum.dev/zh/plugins)
+[官网](https://pluxum.dev/zh) | [在线体验](https://discuss.pluxum.dev) | [文档](https://pluxum.dev/zh/docs) | [模块目录](https://pluxum.dev/zh/plugins)
 
 > [!WARNING]
 > 这里的大部分代码是 AI 写的。它写的时候非常自信。
@@ -36,7 +36,7 @@
 
 ## 部署
 
-需要一台装了 Docker Compose 的 Linux，和一个能上 HTTPS 的域名。
+需要一台装了 Docker Compose 的 Linux（支持 `amd64` 和 `arm64`），和一个能上 HTTPS 的域名。
 
 ```sh
 mkdir pluxum && cd pluxum
@@ -46,7 +46,17 @@ curl -fsSL https://raw.githubusercontent.com/Pluxum/pluxum/main/.env.example -o 
 docker compose --profile caddy up -d
 ```
 
-全程唯一需要动脑的地方是别把密码填成 `123456`。反向代理、备份和升级看[部署指南](https://pluxum.dev/zh/docs/guide/deploy)。
+全程唯一需要动脑的地方是别把密码填成 `123456`。启动后访问 `/admin`（或 `/login`）按提示注册首个账号即可自动成为站点管理员，也可以在 `.env` 里提前指定 `FORUM_ADMIN_EMAILS` 或 `FORUM_ADMIN_SUBJECTS`。
+
+如果只是想在本地 1 分钟试玩（不需要域名和 HTTPS）：
+
+```sh
+curl -fsSLO https://raw.githubusercontent.com/Pluxum/pluxum/main/compose.local.yaml
+docker compose -f compose.local.yaml up -d
+# 浏览器打开 http://localhost:3000
+```
+
+反向代理、备份和升级看[部署指南](https://pluxum.dev/zh/docs/guide/deploy)。
 
 ## 文档
 

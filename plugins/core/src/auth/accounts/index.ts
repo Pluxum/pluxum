@@ -58,7 +58,7 @@ type AccountMailCopy = Readonly<{
 }>
 
 const ACCOUNT_MAIL_COPY: Partial<Record<string, AccountMailCopy>> &
-	Record<'zh-CN' | 'en', AccountMailCopy> = {
+	Record<LocaleId, AccountMailCopy> = {
 	'zh-CN': {
 		resetSubject: (site) => `${site} 重设密码`,
 		resetText: (site, minutes, link) =>
@@ -113,6 +113,36 @@ const ACCOUNT_MAIL_COPY: Partial<Record<string, AccountMailCopy>> &
 		accountDeletedSubject: (site) => `${site}: account deleted`,
 		accountDeletedText: 'Your account has been deleted. This email can be used to sign up again.',
 		notYou: 'If this wasn’t you, contact an administrator immediately.',
+	},
+	'pt-PT': {
+		resetSubject: (site) => `Repor a sua palavra-passe em ${site}`,
+		resetText: (site, minutes, link) =>
+			[
+				`Foi pedida a reposição da palavra-passe da sua conta em ${site}. Abra esta ligação para definir uma nova palavra-passe (válida durante ${minutes} minutos):`,
+				'',
+				link,
+				'',
+				'Se não foi você, ignore este e-mail.',
+			].join('\n'),
+		verifySubject: (site) => `Confirme o seu e-mail em ${site}`,
+		verifyText: (site, hours, link) =>
+			[
+				`Abra esta ligação para confirmar o seu endereço de e-mail em ${site} (válida durante ${hours} horas):`,
+				'',
+				link,
+				'',
+				'Se não se registou, ignore este e-mail.',
+			].join('\n'),
+		passwordChangedSubject: (site) => `${site}: palavra-passe alterada`,
+		passwordChangedText:
+			'A sua palavra-passe foi alterada e a sessão foi terminada nos outros dispositivos.',
+		emailChangedSubject: (site) => `${site}: endereço de e-mail alterado`,
+		emailChangedText: (newEmail) =>
+			`O e-mail da sua conta é agora ${newEmail}. Não voltará a receber mensagens neste endereço.`,
+		accountDeletedSubject: (site) => `${site}: conta eliminada`,
+		accountDeletedText:
+			'A sua conta foi eliminada. Este e-mail pode ser usado para se registar novamente.',
+		notYou: 'Se não foi você, contacte um administrador de imediato.',
 	},
 }
 
@@ -175,12 +205,23 @@ const PASSWORD_MAX = 256
 /** How many times `loginsPerEmail` one email accepts from all addresses together. */
 const LOGINS_FROM_EVERYWHERE = 10
 
+const ExtFieldsSchema = z.record(
+	z.string().max(64),
+	z.record(z.string().max(64), z.string().max(4096)),
+)
+
 const RegisterBody = z.object({
 	email: z.string(),
 	password: z.string(),
 	displayName: z.string(),
+	claimInitialAdmin: z.boolean().optional(),
+	ext: ExtFieldsSchema.optional(),
 })
-const LoginBody = z.object({ email: z.string(), password: z.string() })
+const LoginBody = z.object({
+	email: z.string(),
+	password: z.string(),
+	ext: ExtFieldsSchema.optional(),
+})
 const ResetRequestBody = z.object({ email: z.string() })
 const ResetBody = z.object({ token: z.string(), password: z.string() })
 const PasswordBody = z.object({ current: z.string(), password: z.string() })
@@ -217,6 +258,16 @@ class Refusal extends Error {
 
 const refuse = (code: ForumErrorCode, detail: ErrorDetail): Refusal =>
 	new Refusal(FORUM_ERROR_HTTP_STATUS[code], failureOf(code, detail))
+
+function authGuardRefusal(rejection: import('@pluxum/sdk').AuthGuardRejection): Refusal {
+	const code = rejection.code ?? 'invalid'
+	return new Refusal(FORUM_ERROR_HTTP_STATUS[code], {
+		code,
+		message: rejection.message,
+		...(rejection.key === undefined ? {} : { key: rejection.key }),
+		...(rejection.params === undefined ? {} : { params: rejection.params }),
+	})
+}
 
 function isNonLocalAdminSubject(subject: string): boolean {
 	return (
@@ -357,8 +408,11 @@ export class ForumAccountsPlugin extends definePlugin({
 
 		const app = new Hono()
 			.basePath(ACCOUNTS_PREFIX)
-			.get('/options', () =>
-				Response.json(this.options(), { headers: { 'cache-control': 'no-store' } }),
+			.get('/options', async () =>
+				Response.json(
+					{ ...this.options(), needsInitialAdmin: await this.needsInitialAdmin() },
+					{ headers: { 'cache-control': 'no-store' } },
+				),
 			)
 			.post('/register', (c) =>
 				this.respond(async () => this.register(c.req.raw, await readJsonBody(c.req.raw))),
@@ -421,6 +475,26 @@ export class ForumAccountsPlugin extends definePlugin({
 		}
 	}
 
+	/** Normalized lowercase admin email keys configured for automatic admin elevation. */
+	private adminEmailKeys(): string[] {
+		const keys: string[] = []
+		for (const raw of this.ctx.config.adminEmails) {
+			const normalized = normalizeEmail(raw)
+			if (normalized !== null) keys.push(normalized.toLowerCase())
+		}
+		return keys
+	}
+
+	/**
+	 * Whether this instance has no administrator yet and expects the first local sign-up to claim
+	 * initial admin (false when OIDC `adminSubjects` or `adminEmails` are configured).
+	 */
+	async needsInitialAdmin(): Promise<boolean> {
+		if (!this.effectiveEnabled() || this.ctx.config.registration !== 'open') return false
+		if (this.auth.adminSubjects().length > 0 || this.adminEmailKeys().length > 0) return false
+		return !(await this.forum.hasGlobalAdmin())
+	}
+
 	/** What the sign-in page may offer right now. */
 	options(): Readonly<{ registration: boolean; reset: boolean; passwordMin: number }> {
 		const auth = this.auth
@@ -444,7 +518,8 @@ export class ForumAccountsPlugin extends definePlugin({
 		this.password(body.password)
 		const displayName = validateDisplayName(body.displayName)
 		if (!displayName.ok) throw refuse('invalid', displayName.error)
-		await this.limit('signups', clientAddress(request))
+		const address = clientAddress(request)
+		await this.limit('signups', address)
 
 		const emailKey = email.toLowerCase()
 		const [taken] = await this.ctx.db
@@ -453,34 +528,75 @@ export class ForumAccountsPlugin extends definePlugin({
 			.where(eq(accounts.emailKey, emailKey))
 		if (taken) throw refuse('conflict', errorDetail('account.email_taken'))
 
+		const wantsInitialAdmin = body.claimInitialAdmin === true && (await this.needsInitialAdmin())
+		const authCheck = {
+			action: 'register' as const,
+			email,
+			displayName: displayName.value,
+			clientAddress: address === 'unknown' ? null : address,
+			initialAdmin: wantsInitialAdmin,
+			ext: body.ext ?? {},
+		}
+		const checked = await this.forum.checkAuthGuards(authCheck)
+		if (checked.rejection !== null) {
+			await this.forum.rollbackAuthRegister(authCheck, checked.passedGuardIds)
+			throw authGuardRefusal(checked.rejection)
+		}
+
 		const passwordHash = await hashPassword(body.password)
 		const id = crypto.randomUUID()
 		// Without mail nobody could confirm, so such accounts start confirmed.
-		const verify = this.verificationOn()
+		const verify = wantsInitialAdmin ? false : this.verificationOn()
 		const user = await this.forum.ensureUser({
 			subject: `${LOCAL_SUBJECT_PREFIX}${id}`,
 			displayName: displayName.value,
 		})
-		if (user.isErr()) throw new Refusal(FORUM_ERROR_HTTP_STATUS[user.error.code], user.error)
-		const inserted = await this.ctx.db
-			.transaction((tx) =>
-				tx
-					.insert(accounts)
-					.values({
-						id,
-						userId: user.value.id,
-						email,
-						emailKey,
-						passwordHash,
-						emailVerifiedAt: verify ? null : new Date(),
-					})
-					.onConflictDoNothing()
-					.returning({ id: accounts.id }),
-			)
-			.then((rows) => rows.length > 0)
+		if (user.isErr()) {
+			await this.forum.rollbackAuthRegister(authCheck, checked.passedGuardIds)
+			throw new Refusal(FORUM_ERROR_HTTP_STATUS[user.error.code], user.error)
+		}
+		let inserted = false
+		try {
+			inserted = await this.ctx.db
+				.transaction((tx) =>
+					tx
+						.insert(accounts)
+						.values({
+							id,
+							userId: user.value.id,
+							email,
+							emailKey,
+							passwordHash,
+							emailVerifiedAt: verify ? null : new Date(),
+						})
+						.onConflictDoNothing()
+						.returning({ id: accounts.id }),
+				)
+				.then((rows) => rows.length > 0)
+		} catch (error) {
+			await this.forum.rollbackAuthRegister(authCheck, checked.passedGuardIds)
+			throw error
+		}
 		// Lost a race for the address: the forum user just made stays unused (no login reaches it).
-		if (!inserted) throw refuse('conflict', errorDetail('account.email_taken'))
-		if (verify) {
+		if (!inserted) {
+			await this.forum.rollbackAuthRegister(authCheck, checked.passedGuardIds)
+			throw refuse('conflict', errorDetail('account.email_taken'))
+		}
+
+		let initialAdmin = false
+		if (wantsInitialAdmin) {
+			initialAdmin = await this.forum.claimInitialAdmin(user.value.id)
+			if (initialAdmin) {
+				this.ctx.log.info('initial admin account claimed', { userId: user.value.id })
+			}
+		}
+
+		const needsVerify = !initialAdmin && this.verificationOn()
+		if (needsVerify && !verify) {
+			// Another concurrent sign-up claimed initial admin first; restore email verification.
+			await this.ctx.db.update(accounts).set({ emailVerifiedAt: null }).where(eq(accounts.id, id))
+		}
+		if (needsVerify) {
 			this.unverified.add(user.value.id)
 			await this.sendVerification(
 				{ id, email, emailKey },
@@ -488,9 +604,24 @@ export class ForumAccountsPlugin extends definePlugin({
 			)
 		} else {
 			await this.forum.setContactEmail(user.value.id, email)
+			if (!initialAdmin && this.adminEmailKeys().includes(emailKey)) {
+				const granted = await this.forum.grantRole(user.value.id, 'admin')
+				if (granted.isErr()) {
+					this.ctx.log.error('could not grant admin role for configured adminEmail', {
+						userId: user.value.id,
+						error: granted.error,
+					})
+				}
+			}
 		}
-		this.ctx.log.info('account registered', { userId: user.value.id })
-		return this.signedIn(request, user.value.id, 201)
+		await this.forum.notifyAuthRegistered({ ...authCheck, userId: user.value.id })
+		this.ctx.log.info('account registered', { userId: user.value.id, initialAdmin })
+		return this.signedIn(
+			request,
+			user.value.id,
+			201,
+			initialAdmin ? { initialAdmin: true } : undefined,
+		)
 	}
 
 	/** Signs in with email and password. Unknown address and wrong password answer the same. */
@@ -501,22 +632,49 @@ export class ForumAccountsPlugin extends definePlugin({
 		const email = normalizeEmail(body.email)
 		if (email === null || body.password.length === 0 || body.password.length > PASSWORD_MAX)
 			throw refuse('invalid', errorDetail('account.credentials'))
-		await this.limitLogin(email.toLowerCase(), clientAddress(request))
+		const address = clientAddress(request)
+		const emailKey = email.toLowerCase()
+		await this.limitLogin(emailKey, address)
+
+		const ext = body.ext ?? {}
+		const preCheck = await this.forum.checkAuthGuards({
+			action: 'login',
+			email,
+			clientAddress: address === 'unknown' ? null : address,
+			ext,
+		})
+		if (preCheck.rejection !== null) throw authGuardRefusal(preCheck.rejection)
 
 		const [account] = await this.ctx.db
 			.select()
 			.from(accounts)
-			.where(eq(accounts.emailKey, email.toLowerCase()))
+			.where(eq(accounts.emailKey, emailKey))
 		const matches = await verifyPassword(
 			body.password,
 			account?.passwordHash ?? (await decoyHash()),
 		)
 		if (!account || !matches) throw refuse('invalid', errorDetail('account.credentials'))
+		const postCheck = await this.forum.verifyAuthLogin({
+			userId: account.userId,
+			email: account.email,
+			clientAddress: address === 'unknown' ? null : address,
+			ext,
+		})
+		if (postCheck !== null) throw authGuardRefusal(postCheck)
 		if (needsRehash(account.passwordHash)) {
 			const passwordHash = await hashPassword(body.password)
 			await this.ctx.db.transaction((tx) =>
 				tx.update(accounts).set({ passwordHash }).where(eq(accounts.id, account.id)),
 			)
+		}
+		if (account.emailVerifiedAt !== null && this.adminEmailKeys().includes(account.emailKey)) {
+			const granted = await this.forum.grantRole(account.userId, 'admin')
+			if (granted.isErr()) {
+				this.ctx.log.error('could not grant admin role for configured adminEmail', {
+					userId: account.userId,
+					error: granted.error,
+				})
+			}
 		}
 		return this.signedIn(request, account.userId, 200)
 	}
@@ -754,6 +912,15 @@ export class ForumAccountsPlugin extends definePlugin({
 		})
 		if (account === null) throw refuse('invalid', errorDetail('account.verify_invalid'))
 		await this.emailConfirmed(account.userId, account.email)
+		if (this.adminEmailKeys().includes(account.email.toLowerCase())) {
+			const granted = await this.forum.grantRole(account.userId, 'admin')
+			if (granted.isErr()) {
+				this.ctx.log.error('could not grant admin role after email verification', {
+					userId: account.userId,
+					error: granted.error,
+				})
+			}
+		}
 		this.ctx.log.info('account email verified', { userId: account.userId })
 		return Response.json({ ok: true }, { headers: { 'cache-control': 'no-store' } })
 	}
@@ -917,12 +1084,17 @@ export class ForumAccountsPlugin extends definePlugin({
 		if (!sent) this.ctx.log.warn('account notice mail was not queued')
 	}
 
-	private async signedIn(request: Request, userId: string, status: number): Promise<Response> {
+	private async signedIn(
+		request: Request,
+		userId: string,
+		status: number,
+		extra?: Readonly<Record<string, unknown>>,
+	): Promise<Response> {
 		const refused = await this.forum.signInRefusal(userId)
 		if (refused) throw new Refusal(FORUM_ERROR_HTTP_STATUS[refused.code], refused)
 		const setCookie = await this.auth.openSession(userId, request.headers.get('user-agent'))
 		return Response.json(
-			{ userId },
+			{ userId, ...extra },
 			{ status, headers: { 'cache-control': 'no-store', 'set-cookie': setCookie } },
 		)
 	}

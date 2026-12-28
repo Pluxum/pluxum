@@ -1,4 +1,5 @@
 import type { ForumError } from '@pluxum/domain'
+import type { AuthGuardAction, AuthGuardContribution, AuthGuardRejection } from '@pluxum/sdk'
 import { EXTENSION_TIMEOUT_MS, TIMED_OUT, withTimeout } from './extensions.ts'
 import { CONTRIBUTION_ID } from './policies.ts'
 
@@ -21,6 +22,29 @@ export type SignOutReason = 'everywhere' | 'password' | 'ban' | 'removal'
 export type SignOutContribution = Readonly<{
 	id: string
 	signedOut: (event: Readonly<{ userId: string; reason: SignOutReason }>) => void | Promise<void>
+}>
+
+export type AuthExtFields = Readonly<Record<string, Readonly<Record<string, string>>>>
+
+export type AuthCheckInput = Readonly<{
+	action: AuthGuardAction
+	email: string
+	displayName?: string
+	clientAddress: string | null
+	initialAdmin?: boolean
+	ext: AuthExtFields
+}>
+
+export type AuthLoginVerifyInput = Readonly<{
+	userId: string
+	email: string
+	clientAddress: string | null
+	ext: AuthExtFields
+}>
+
+export type AuthCheckOutcome = Readonly<{
+	rejection: AuthGuardRejection | null
+	passedGuardIds: readonly string[]
 }>
 
 class Contributions<T extends Readonly<{ id: string }>> {
@@ -51,10 +75,13 @@ async function answered<T>(work: () => T | Promise<T>): Promise<T> {
 	return outcome
 }
 
+const EMPTY_FIELDS: Readonly<Record<string, string>> = Object.freeze({})
+
 export class AccountHooks {
 	readonly owners = new Contributions<AccountOwnerContribution>('account owner source')
 	readonly signIn = new Contributions<SignInGuardContribution>('sign-in guard')
 	readonly signOut = new Contributions<SignOutContribution>('sign-out handler')
+	readonly authGuards = new Contributions<AuthGuardContribution>('auth guard')
 
 	ownerOf(userId: string): string | null {
 		for (const { ownerOf } of this.owners.list()) {
@@ -88,6 +115,121 @@ export class AccountHooks {
 					onFailure(error, handler.id)
 				}
 			}),
+		)
+	}
+
+	/** Runs `check` hooks sequentially before registration or password login. */
+	async checkAuth(input: AuthCheckInput, onFailure: OnFailure): Promise<AuthCheckOutcome> {
+		const passedGuardIds: string[] = []
+		for (const guard of this.authGuards.list()) {
+			if (!guard.check) continue
+			const fields = input.ext[guard.id] ?? EMPTY_FIELDS
+			try {
+				// oxlint-disable-next-line no-await-in-loop -- guards run sequentially so later ones don't consume quotas/invites if an earlier guard rejects.
+				const verdict = await answered(() =>
+					guard.check?.({
+						action: input.action,
+						email: input.email,
+						displayName: input.displayName,
+						clientAddress: input.clientAddress,
+						initialAdmin: input.initialAdmin,
+						fields,
+					}),
+				)
+				if (verdict !== undefined) {
+					return { rejection: verdict, passedGuardIds }
+				}
+				passedGuardIds.push(guard.id)
+			} catch (error) {
+				onFailure(error, guard.id)
+			}
+		}
+		return { rejection: null, passedGuardIds }
+	}
+
+	/** Runs `verifyLogin` hooks after password verification succeeds (e.g. TOTP 2FA). */
+	async verifyLogin(
+		input: AuthLoginVerifyInput,
+		onFailure: OnFailure,
+	): Promise<AuthGuardRejection | null> {
+		for (const guard of this.authGuards.list()) {
+			if (!guard.verifyLogin) continue
+			const fields = input.ext[guard.id] ?? EMPTY_FIELDS
+			try {
+				// oxlint-disable-next-line no-await-in-loop -- sequential verification stops on first refusal.
+				const verdict = await answered(() =>
+					guard.verifyLogin?.({
+						userId: input.userId,
+						email: input.email,
+						clientAddress: input.clientAddress,
+						fields,
+					}),
+				)
+				if (verdict !== undefined) return verdict
+			} catch (error) {
+				onFailure(error, guard.id)
+			}
+		}
+		return null
+	}
+
+	/** Runs `afterRegister` hooks once a new local account has been committed. */
+	async afterRegister(
+		input: AuthCheckInput & Readonly<{ userId: string }>,
+		onFailure: OnFailure,
+	): Promise<void> {
+		await Promise.all(
+			this.authGuards.list().map(async (guard) => {
+				if (!guard.afterRegister) return
+				const fields = input.ext[guard.id] ?? EMPTY_FIELDS
+				try {
+					await answered(() =>
+						guard.afterRegister?.({
+							action: input.action,
+							email: input.email,
+							displayName: input.displayName,
+							clientAddress: input.clientAddress,
+							initialAdmin: input.initialAdmin,
+							fields,
+							userId: input.userId,
+						}),
+					)
+				} catch (error) {
+					onFailure(error, guard.id)
+				}
+			}),
+		)
+	}
+
+	/** Runs `rollbackRegister` on guards that already passed `check` before registration failed. */
+	async rollbackRegister(
+		input: AuthCheckInput,
+		guardIds: readonly string[],
+		onFailure: OnFailure,
+	): Promise<void> {
+		if (guardIds.length === 0) return
+		const allowed = new Set(guardIds)
+		await Promise.all(
+			this.authGuards
+				.list()
+				.filter((guard) => allowed.has(guard.id) && guard.rollbackRegister !== undefined)
+				.map(async (guard) => {
+					const fields = input.ext[guard.id] ?? EMPTY_FIELDS
+					try {
+						await answered(() =>
+							guard.rollbackRegister?.({
+								action: input.action,
+								email: input.email,
+								displayName: input.displayName,
+								clientAddress: input.clientAddress,
+								initialAdmin: input.initialAdmin,
+								fields,
+							}),
+						)
+					} catch (error) {
+						onFailure(error, guard.id)
+					}
+				}),
 		)
 	}
 }

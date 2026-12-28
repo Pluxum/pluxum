@@ -310,7 +310,7 @@ export function LiveHeader({ thread }: { thread: ThreadDto }) {
 				isOpen={confirmingEnd && canEnd}
 				onOpenChange={setConfirmingEnd}
 				title={t`结束现场并生成纪要？`}
-				body={t`结束后将停止实时流并自动在主题下发表一份现场回顾纪要回复。`}
+				body={t`实时推送会停止，并自动回复一份回顾。`}
 				confirmLabel={t`确认结束`}
 				isPending={ending}
 				error={error}
@@ -395,7 +395,7 @@ export function LiveAction({
 				isOpen={confirmingEnd && isLive}
 				onOpenChange={setConfirmingEnd}
 				title={t`结束现场并生成纪要？`}
-				body={t`结束后将停止实时流并自动在主题下发表一份现场回顾纪要回复。`}
+				body={t`实时推送会停止，并自动回复一份回顾。`}
 				confirmLabel={t`确认结束`}
 				isPending={busy}
 				error={confirmingEnd && errorData !== dismissedConfirmError ? error : undefined}

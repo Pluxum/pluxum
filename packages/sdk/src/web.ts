@@ -37,6 +37,8 @@ export const CORE_SLOTS: readonly [
 	'home.banner',
 	'category.badges',
 	'thread.header',
+	'auth.register',
+	'auth.login',
 ] = [
 	'post.footer',
 	'post.reactions',
@@ -59,9 +61,20 @@ export const CORE_SLOTS: readonly [
 	'home.banner',
 	'category.badges',
 	'thread.header',
+	'auth.register',
+	'auth.login',
 ]
 
 export type CoreSlot = (typeof CORE_SLOTS)[number]
+
+/** Props passed to components mounted in `auth.register` and `auth.login` slots (plugin API 1.5). */
+export type AuthSlotProps = Readonly<{
+	mode: 'login' | 'register'
+	/** True while the registration form is creating the site's first administrator. */
+	initialAdmin?: boolean
+	/** Current form-level error message, if the last submission failed (useful to reset widgets). */
+	error?: string
+}>
 
 export const REPLACEABLE_COMPONENTS: readonly [
 	'PostBody',

@@ -11,7 +11,6 @@ import {
 /** The languages a mail is written in: derived from the shared interface locale registry. */
 export const MAIL_LOCALES = LOCALE_IDS
 export type MailLocale = LocaleId
-export const DEFAULT_MAIL_LOCALE: MailLocale = DEFAULT_LOCALE
 
 const TOKENS = /\{([^{}]*)\}/gu
 
@@ -54,7 +53,7 @@ export type MailTemplates = Readonly<{
 }>
 
 export const DEFAULT_TEMPLATES: Partial<Record<string, MailTemplates>> &
-	Record<'zh-CN' | 'en', MailTemplates> = {
+	Record<LocaleId, MailTemplates> = {
 	'zh-CN': {
 		notificationSubject: '{title}',
 		notificationBody: '{title}\n\n{body}',
@@ -74,6 +73,17 @@ export const DEFAULT_TEMPLATES: Partial<Record<string, MailTemplates>> &
 		unsubscribeLabel: 'Unsubscribe',
 		testSubject: '{siteName} test email',
 		testBody: 'SMTP settings for {siteName} are working.',
+	},
+	'pt-PT': {
+		notificationSubject: '{title}',
+		notificationBody: '{title}\n\n{body}',
+		viewLabel: 'Ver',
+		footer:
+			'Para deixar de receber estes e-mails, desative as notificações por e-mail nas definições do perfil.',
+		settingsLabel: 'Definições de e-mail',
+		unsubscribeLabel: 'Cancelar a subscrição',
+		testSubject: 'E-mail de teste de {siteName}',
+		testBody: 'As definições SMTP de {siteName} estão a funcionar.',
 	},
 }
 
@@ -118,9 +128,40 @@ const EN_TITLES: NoticeTitleMap = {
 	'notice.trust_upgraded': (p) => `Trust level upgraded to TL${p.level}`,
 }
 
+const PT_TITLES: NoticeTitleMap = {
+	'notice.reply.topic': (p) => `${p.actor} respondeu ao seu tópico «${p.title}»`,
+	'notice.reply.note': (p) => `${p.actor} respondeu à sua nota`,
+	'notice.reply.in_topic': (p) => `${p.actor} respondeu-lhe em «${p.title}»`,
+	'notice.reply.in_note': (p) => `${p.actor} respondeu-lhe numa nota`,
+	'notice.mention.in_topic': (p) => `${p.actor} mencionou-o em «${p.title}»`,
+	'notice.mention.in_note': (p) => `${p.actor} mencionou-o numa nota`,
+	'notice.follow': (p) => `${p.actor} começou a segui-lo`,
+	'notice.accepted': (p) => `${p.actor} aceitou a sua resposta`,
+	'notice.quoted': (p) => `${p.actor} republicou a sua publicação`,
+	'notice.collection': (p) => `${p.actor} adicionou um item a «${p.name}»`,
+	'notice.message': (p) => `${p.actor} enviou-lhe uma mensagem`,
+	'notice.annotated': (p) =>
+		p.title ? `${p.actor} anotou a sua publicação em «${p.title}»` : `${p.actor} anotou a sua nota`,
+	'notice.forked': (p) => `${p.actor} criou o tópico «${p.title}» a partir da sua resposta`,
+	'notice.capsule_unlocked': (p) =>
+		p.title ? `A cápsula do tempo «${p.title}» abriu` : 'Abriu uma cápsula do tempo que segue',
+	'notice.capsule_failed': (p) =>
+		p.title
+			? `Não foi possível abrir a cápsula do tempo «${p.title}»`
+			: 'Não foi possível abrir uma cápsula do tempo',
+	'notice.schedule_failed': (p) =>
+		p.title
+			? `Não foi possível publicar a publicação agendada «${p.title}»`
+			: 'Não foi possível publicar uma publicação agendada',
+	'notice.bounty_awarded': (p) =>
+		`${p.actor} aceitou a sua resposta em «${p.title}» (recompensa de ${p.amount} pts)`,
+	'notice.trust_upgraded': (p) => `Nível de confiança subiu para TL${p.level}`,
+}
+
 /** Localized notice title formatters keyed by locale; `DEFAULT_LOCALE` uses `notification.title`. */
 const NOTICE_TITLES: Partial<Record<string, NoticeTitleMap>> = {
 	en: EN_TITLES,
+	'pt-PT': PT_TITLES,
 }
 
 /** Shared localized notification title formatter for mail and web push notifications. */

@@ -1,4 +1,10 @@
-import { isLocaleId, LOCALES, type LocaleId, type UserProfileDto } from '@pluxum/domain'
+import {
+	isLocaleId,
+	LOCALES,
+	siteLocales,
+	type LocaleId,
+	type UserProfileDto,
+} from '@pluxum/domain'
 import { Mail, MailX } from 'lucide-react'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import type { I18n } from '@lingui/core'
@@ -160,11 +166,13 @@ export function MailSettings({ profile }: { profile: UserProfileDto }) {
 								}}
 							>
 								<option value="">{t`站点默认语言`}</option>
-								{LOCALES.map(({ id, label }) => (
-									<option key={id} value={id} lang={id}>
-										{label}
-									</option>
-								))}
+								{LOCALES.filter(({ id }) => siteLocales().locales.includes(id)).map(
+									({ id, label }) => (
+										<option key={id} value={id} lang={id}>
+											{label}
+										</option>
+									),
+								)}
 							</NativeSelect>
 						</label>
 					</>

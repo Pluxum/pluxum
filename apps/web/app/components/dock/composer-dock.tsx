@@ -93,7 +93,7 @@ export function DockProvider({ children }: { children: React.ReactNode }) {
 					if (!open) setPendingSwitch(null)
 				}}
 				title={t`放弃当前回复并切换到「${nextTargetTitle}」？`}
-				body={t`草稿同步当前不可用，切换回复目标将丢弃未发送的内容。`}
+				body={t`草稿无法保存，切换后内容会丢失。`}
 				confirmLabel={t`放弃并切换`}
 				onConfirm={() => {
 					if (pendingSwitch === null) return
@@ -303,7 +303,7 @@ function Dock({
 				isOpen={confirmDiscard}
 				onOpenChange={setConfirmDiscard}
 				title={t`放弃未发送的回复？`}
-				body={t`草稿同步当前不可用，关闭回复抽屉后已输入内容将丢失。`}
+				body={t`草稿无法保存，关闭后内容会丢失。`}
 				confirmLabel={t`丢弃并关闭`}
 				onConfirm={() => setClosing(true)}
 			/>

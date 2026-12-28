@@ -1,10 +1,6 @@
-import {
-	localizedCategory,
-	SECONDARY_LOCALES,
-	type CategoryI18n,
-	type RoleI18n,
-} from '@pluxum/domain'
+import { localizedCategory, siteLocales, type CategoryI18n, type RoleI18n } from '@pluxum/domain'
 import { Trans, useLingui } from '@lingui/react/macro'
+import { openLocales } from '../../lib/locale'
 
 type LocalizedFieldKey = 'name' | 'description'
 
@@ -28,10 +24,15 @@ export function LocalizedFieldsEditor({
 	disabled?: boolean
 }>) {
 	const { t } = useLingui()
-	const filled = SECONDARY_LOCALES.filter((locale) => {
-		const entry = value[locale.id]
-		return entry !== undefined && fields.some((field) => (entry[field] ?? '').trim() !== '')
-	}).map((locale) => locale.short)
+	// The main fields hold the default language; the others get translations here.
+	const { defaultLocale } = siteLocales()
+	const translated = openLocales().filter((locale) => locale.id !== defaultLocale)
+	const filled = translated
+		.filter((locale) => {
+			const entry = value[locale.id]
+			return entry !== undefined && fields.some((field) => (entry[field] ?? '').trim() !== '')
+		})
+		.map((locale) => locale.short)
 
 	const updateField = (localeId: string, field: LocalizedFieldKey, text: string) => {
 		const prev = value[localeId] ?? {}
@@ -50,6 +51,8 @@ export function LocalizedFieldsEditor({
 		onChange(next)
 	}
 
+	if (translated.length === 0) return null
+
 	return (
 		<details className="border-line-soft rounded-[2px] border px-3 py-2">
 			<summary className="text-ink-weak hover:text-ink-strong cursor-pointer text-meta flex items-center gap-2 select-none">
@@ -61,7 +64,7 @@ export function LocalizedFieldsEditor({
 				)}
 			</summary>
 			<div className="mt-2.5 flex flex-col gap-3">
-				{SECONDARY_LOCALES.map((locale) => {
+				{translated.map((locale) => {
 					const entry = value[locale.id] ?? {}
 					return (
 						<div key={locale.id} className="flex flex-col gap-2">

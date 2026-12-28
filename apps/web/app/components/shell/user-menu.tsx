@@ -214,7 +214,7 @@ function AccountMenu({
 				isOpen={confirmLogoutAll}
 				onOpenChange={setConfirmLogoutAll}
 				title={t`退出所有设备？`}
-				body={t`当前浏览器及其他所有已登录终端都将退出，需重新登录。`}
+				body={t`包括当前浏览器。`}
 				confirmLabel={t`全部退出`}
 				onConfirm={() => {
 					void beforeLogout().finally(() => logoutAll.current?.requestSubmit())
