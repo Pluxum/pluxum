@@ -1,30 +1,30 @@
 core:changelogs:
-  - content: "---\npackages:\n  \"@pluxum/domain\":\n    type: patch\n  \"@pluxum/runtime\":\n    type: patch\n  \"@pluxum/sdk\":\n    type: patch\n  \"@pluxum/ui\":\n    type: patch\n---\n\n## Pluxum 1.0 Beta 1\n\n- English and Portuguese pages no longer mix in Chinese commas and parentheses.\n- The member count on the home page is plural in English and Portuguese.\n"
-    filename: 1.0-beta.1.md
+  - content: "---\npackages:\n  \"@pluxum/domain\":\n    type: minor\n  \"@pluxum/runtime\":\n    type: minor\n  \"@pluxum/sdk\":\n    type: minor\n  \"@pluxum/ui\":\n    type: minor\n---\n\n## Pluxum 1.0 Beta 2\n\n- First-run initial administrator setup flow on `/login` and `/admin`, plus optional `FORUM_ADMIN_EMAILS` bootstrap.\n- Multi-arch (`linux/amd64` and `linux/arm64`) release container images and zero-config local evaluation stack (`compose.local.yaml`, allowing loopback `http://localhost` in production).\n- Plugin API 1.5.0: `auth.register` / `auth.login` slots, `forum.registerAuthGuard`, `robots` / `sitemap` raw ingress scopes, `api.publicOrigin`, and read-only forum listing helpers on `ForumService`.\n"
+    filename: 1.0-beta.2.md
     v: 0.0.0
 core:packages:
   - changelogIds:
-      - 1.0-beta.1.md
-    id: npm:@pluxum/domain
-    updated: true
-  - changelogIds:
-      - 1.0-beta.1.md
-    id: npm:@pluxum/runtime
-    updated: true
-  - changelogIds:
-      - 1.0-beta.1.md
+      - 1.0-beta.2.md
     id: npm:@pluxum/sdk
     updated: true
   - changelogIds:
-      - 1.0-beta.1.md
+      - 1.0-beta.2.md
+    id: npm:@pluxum/runtime
+    updated: true
+  - changelogIds:
+      - 1.0-beta.2.md
     id: npm:@pluxum/ui
+    updated: true
+  - changelogIds:
+      - 1.0-beta.2.md
+    id: npm:@pluxum/domain
     updated: true
 npm:packages:
   - distTag: beta
-    id: npm:@pluxum/domain
+    id: npm:@pluxum/sdk
   - distTag: beta
     id: npm:@pluxum/runtime
   - distTag: beta
-    id: npm:@pluxum/sdk
-  - distTag: beta
     id: npm:@pluxum/ui
+  - distTag: beta
+    id: npm:@pluxum/domain

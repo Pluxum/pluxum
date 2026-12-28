@@ -1,3 +1,11 @@
+## @pluxum/ui@1.0.0-beta.2 (beta)
+
+### Pluxum 1.0 Beta 2
+
+- First-run initial administrator setup flow on `/login` and `/admin`, plus optional `FORUM_ADMIN_EMAILS` bootstrap.
+- Multi-arch (`linux/amd64` and `linux/arm64`) release container images and zero-config local evaluation stack (`compose.local.yaml`, allowing loopback `http://localhost` in production).
+- Plugin API 1.5.0: `auth.register` / `auth.login` slots, `forum.registerAuthGuard`, `robots` / `sitemap` raw ingress scopes, `api.publicOrigin`, and read-only forum listing helpers on `ForumService`.
+
 ## @pluxum/ui@1.0.0-beta.1 (beta)
 
 ### Pluxum 1.0 Beta 1
