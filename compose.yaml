@@ -41,12 +41,13 @@ services:
       postgres: { condition: service_healthy }
       valkey: { condition: service_healthy }
     environment:
-      FORUM_WEB_PUBLIC_ORIGIN: https://${PLUXUM_DOMAIN:?set PLUXUM_DOMAIN in .env}
+      FORUM_WEB_PUBLIC_ORIGIN: ${PLUXUM_PUBLIC_ORIGIN:-https://${PLUXUM_DOMAIN:?set PLUXUM_DOMAIN in .env}}
       DATABASE_URL: postgres://pluxum:${POSTGRES_PASSWORD}@postgres:5432/pluxum
       REDIS_CONNECTIONS: '[{"id":"session","url":"redis://valkey:6379"},{"id":"cache","url":"redis://valkey:6379","database":1},{"id":"rates","url":"redis://valkey:6379","database":2}]'
       PLUXUM_DATA_DIR: /data
       PLUXUM_SECRET_KEY_FILE: ${PLUXUM_SECRET_KEY_FILE:-/data/secret-keyring.json}
       FORUM_ADMIN_SUBJECTS: ${FORUM_ADMIN_SUBJECTS:-}
+      FORUM_ADMIN_EMAILS: ${FORUM_ADMIN_EMAILS:-}
       PLUXUM_MARKET_URL: ${PLUXUM_MARKET_URL:-}
       PLUXUM_PUBLIC_MARKET: ${PLUXUM_PUBLIC_MARKET:-}
       PLUXUM_SAFETY_LIST_URL: ${PLUXUM_SAFETY_LIST_URL:-}

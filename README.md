@@ -7,7 +7,7 @@
 
 English | [简体中文](./README.zh-CN.md)
 
-[Website](https://pluxum.dev) | [Docs](https://pluxum.dev/docs) | [Module Catalog](https://pluxum.dev/plugins)
+[Website](https://pluxum.dev) | [Live Demo](https://discuss.pluxum.dev) | [Docs](https://pluxum.dev/docs) | [Module Catalog](https://pluxum.dev/plugins)
 
 > [!WARNING]
 > Most of this code was written by AI. It was very confident about it.
@@ -36,7 +36,7 @@ The [Module Catalog](https://pluxum.dev/plugins) lists them, and Admin reads fro
 
 ## Self-hosting
 
-You need Linux with Docker Compose, and a domain with HTTPS.
+You need Linux (`amd64` or `arm64`) with Docker Compose, and a domain with HTTPS.
 
 ```sh
 mkdir pluxum && cd pluxum
@@ -46,7 +46,17 @@ curl -fsSL https://raw.githubusercontent.com/Pluxum/pluxum/main/.env.example -o 
 docker compose --profile caddy up -d
 ```
 
-The one step requiring thought is not typing `123456` as the password. Reverse proxies, backups and upgrades are in the [deployment guide](https://pluxum.dev/docs/guide/deploy).
+The one step requiring thought is not typing `123456` as the password. Open `/admin` (or `/login`) once it starts to create the first administrator account, or pre-configure `FORUM_ADMIN_EMAILS` / `FORUM_ADMIN_SUBJECTS` in `.env`.
+
+Just want to try it locally without a domain?
+
+```sh
+curl -fsSLO https://raw.githubusercontent.com/Pluxum/pluxum/main/compose.local.yaml
+docker compose -f compose.local.yaml up -d
+# open http://localhost:3000
+```
+
+Reverse proxies, backups and upgrades are in the [deployment guide](https://pluxum.dev/docs/guide/deploy).
 
 ## Docs
 

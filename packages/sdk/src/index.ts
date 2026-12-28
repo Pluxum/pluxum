@@ -32,8 +32,12 @@ export type * from './services.ts'
  * - 1.3.0: `sudo` on a plugin definition, `ctx.onBeforeDisable`, and the `sudo`, `moduleSwitch`
  *   and `requires` config hints with the `boards` widget.
  * - 1.4.0: `forum.registerThemes`, and the `theme` and `locales` config widgets.
+ * - 1.5.0: `auth.register` and `auth.login` slots, `forum.registerAuthGuard`, `robots` and
+ *   `sitemap` raw ingress scopes, `api.publicOrigin`, and read-only forum listing helpers on
+ *   `ForumService` (`listCategories`, `listRecentThreads`, `listThreads`, `getThread`,
+ *   `listReplies`, `listRecentPublicPostsByUser`).
  */
-export const PLUGIN_API_VERSION = '1.4.0'
+export const PLUGIN_API_VERSION = '1.5.0'
 
 export const PLUGIN_ID_RE: RegExp = /^[a-z][a-z0-9]*(?:-[a-z0-9]+)*$/
 
@@ -276,8 +280,8 @@ export interface PluginRedis {
 	): Promise<TResult>
 }
 
-/** Protocol scopes a raw handler may answer: `/.well-known`, `/nodeinfo`, `/ap` and `/mcp`. */
-export type RawScope = 'well-known' | 'nodeinfo' | 'ap' | 'mcp'
+/** Protocol and root document scopes a raw handler may answer. */
+export type RawScope = 'well-known' | 'nodeinfo' | 'ap' | 'mcp' | 'robots' | 'sitemap'
 /** The fixed parts of the URL space plugins can serve; `forum` is `/api/forum`, owned by `api`. */
 export type IngressScope = 'forum' | RawScope
 

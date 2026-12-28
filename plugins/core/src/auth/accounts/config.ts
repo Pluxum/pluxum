@@ -29,6 +29,14 @@ export const ForumAccountsConfig = z.object({
 			'x-ui': { control: 'select', enumLabels: { required: '需要', off: '不需要' } },
 		}),
 	passwordMin: z.number().int().min(8).max(64).default(8).meta({ title: '密码最短长度' }),
+	adminEmails: z
+		.array(z.string().trim().min(1).max(254))
+		.default([])
+		.meta({
+			title: '管理员邮箱',
+			description: '邮箱验证后自动授予管理员角色（留空且无 OIDC 管理员时，首次注册引导成为管理员）',
+			'x-ui': { itemLabel: '管理员邮箱', addLabel: '添加邮箱', sudo: true },
+		}),
 	resetMinutes: z
 		.number()
 		.int()

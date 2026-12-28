@@ -180,6 +180,9 @@ import {
 import {
 	AccountHooks,
 	type AccountOwnerContribution,
+	type AuthCheckInput,
+	type AuthCheckOutcome,
+	type AuthLoginVerifyInput,
 	type SignInGuardContribution,
 	type SignOutContribution,
 	type SignOutReason,
@@ -2664,6 +2667,47 @@ export class ForumCorePlugin extends definePlugin({
 		return this.accountHooks.signOut.register(contribution)
 	}
 
+	/** Registers a guard for registration and password sign-in (plugin API 1.5). */
+	registerAuthGuard(contribution: import('@pluxum/sdk').AuthGuardContribution): () => void {
+		return this.accountHooks.authGuards.register(contribution)
+	}
+
+	/** Runs pre-auth guards before registration or password verification. */
+	checkAuthGuards(input: AuthCheckInput): Promise<AuthCheckOutcome> {
+		return this.accountHooks.checkAuth(input, (error, contributionId) =>
+			this.ctx.log.error('auth guard check failed; continuing without it', {
+				error,
+				contributionId,
+			}),
+		)
+	}
+
+	/** Runs post-password verification guards (e.g. TOTP 2FA). */
+	verifyAuthLogin(
+		input: AuthLoginVerifyInput,
+	): Promise<import('@pluxum/sdk').AuthGuardRejection | null> {
+		return this.accountHooks.verifyLogin(input, (error, contributionId) =>
+			this.ctx.log.error('auth login verification guard failed; continuing without it', {
+				error,
+				contributionId,
+			}),
+		)
+	}
+
+	/** Notifies auth guards after a new local account has been committed. */
+	notifyAuthRegistered(input: AuthCheckInput & Readonly<{ userId: string }>): Promise<void> {
+		return this.accountHooks.afterRegister(input, (error, contributionId) =>
+			this.ctx.log.error('auth post-register hook failed', { error, contributionId }),
+		)
+	}
+
+	/** Rolls back pre-auth guards when a registration fails after `check` ran. */
+	rollbackAuthRegister(input: AuthCheckInput, guardIds: readonly string[]): Promise<void> {
+		return this.accountHooks.rollbackRegister(input, guardIds, (error, contributionId) =>
+			this.ctx.log.error('auth register rollback failed', { error, contributionId }),
+		)
+	}
+
 	/** Why the account may not sign in right now, or null. Asked before a session opens. */
 	signInRefusal(userId: string): Promise<ForumError | null> {
 		return this.accountHooks.refusal(userId, (error, contributionId) =>
@@ -2758,6 +2802,21 @@ export class ForumCorePlugin extends definePlugin({
 		if (!isEntityId(userId)) return notFound('user')
 		if (userId === (await this.findGhostId())) return notFound('user')
 		return this.roles.assign(userId, role, expiresAt, categoryId)
+	}
+
+	/** Whether at least one lasting global administrator exists on this forum. */
+	hasGlobalAdmin(): Promise<boolean> {
+		return this.roles.hasGlobalAdmin()
+	}
+
+	/**
+	 * Privileged: atomically grants the lasting global `admin` role to `userId` only when zero
+	 * lasting global administrators exist yet. Returns true when this call claimed initial admin.
+	 */
+	async claimInitialAdmin(userId: string): Promise<boolean> {
+		if (!isEntityId(userId)) return false
+		if (userId === (await this.findGhostId())) return false
+		return this.roles.claimInitialAdmin(userId)
 	}
 
 	// ── Categories ──────────────────────────────────────────────────────────────────────────

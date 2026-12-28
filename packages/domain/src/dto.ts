@@ -430,6 +430,10 @@ export const UI_SLOTS = [
 	'thread.header',
 	/** No component: a running extension here serves the thread page's social card image. */
 	'thread.social',
+	/** Inside the registration form on `/login?mode=register` (invite codes, anti-bot challenges). */
+	'auth.register',
+	/** Inside the sign-in form on `/login` (2FA codes, anti-bot challenges). */
+	'auth.login',
 ] as const
 export type UiSlot = (typeof UI_SLOTS)[number]
 

@@ -186,4 +186,34 @@ describe('@pluxum/runtime/http single-process semantics (P0.2)', () => {
 		})
 		expect(allowed.status).toBe(200)
 	})
+
+	it('mounts exact root document scopes for robots.txt and sitemap.xml', async () => {
+		const runtime = new PluxumRuntime()
+		const { app, ingress } = createPluxumHttpApp({ runtime })
+		expect((await app.request('/robots.txt')).status).toBe(404)
+		expect((await app.request('/sitemap.xml')).status).toBe(404)
+
+		const unmountRobots = ingress.mount('robots', {
+			fetch: () =>
+				new Response('User-agent: *\nAllow: /\n', { headers: { 'content-type': 'text/plain' } }),
+		})
+		const unmountSitemap = ingress.mount('sitemap', {
+			fetch: () =>
+				new Response('<?xml version="1.0"?><urlset/>', {
+					headers: { 'content-type': 'application/xml' },
+				}),
+		})
+		const robots = await app.request('/robots.txt')
+		expect(robots.status).toBe(200)
+		expect(await robots.text()).toContain('User-agent: *')
+
+		const sitemap = await app.request('/sitemap.xml')
+		expect(sitemap.status).toBe(200)
+		expect(await sitemap.text()).toContain('<urlset/>')
+
+		unmountRobots()
+		unmountSitemap()
+		expect((await app.request('/robots.txt')).status).toBe(404)
+		expect((await app.request('/sitemap.xml')).status).toBe(404)
+	})
 })

@@ -1,6 +1,7 @@
 // The forum's `forum` and `api` services as plugins see them. `@pluxum/core` implements them;
 // `@pluxum/sdk/forum` puts them on `Services`, so a plugin outside this repository gets them typed.
 import type {
+	CategoryThreadsDto,
 	ErrorKey,
 	ErrorParams,
 	FooterIcon,
@@ -10,14 +11,20 @@ import type {
 	ForumNotification,
 	ForumResource,
 	LocalizedStrings,
+	PageDto,
+	PageRequest,
 	PermissionDefault,
+	PostDto,
 	Principal,
 	RateBucket,
+	RecentThreadsDto,
 	SiteDto,
 	ThemeColours,
+	ThreadDetailDto,
 	ThreadKind,
 	UiSlot,
 	UserDto,
+	ViewerCategoryDto,
 } from '@pluxum/domain'
 import type { StandardSchemaV1 } from '@standard-schema/spec'
 import type { Result } from 'better-result'
@@ -453,6 +460,83 @@ export type ExtFileContribution = Readonly<{
 	}) => Promise<ForumResult<ExtFileObject | 'not_modified'>>
 }>
 
+/** Public post summary written by a user in guest-visible categories. */
+export type PublicUserPostSummary = Readonly<{
+	postId: string
+	threadId: string
+	threadRef: string
+	threadTitle: string
+	body: string
+	bodyHtml: string
+	createdAt: string
+}>
+
+/** Filter for `forum.listRecentThreads`. */
+export type RecentThreadsQuery = Readonly<{
+	sort?: 'active' | 'new' | 'hot'
+	scope?: 'all' | 'following'
+}>
+
+/** Paging options for `forum.getThread`. */
+export type ThreadPageQuery = PageRequest & Readonly<{ expandFloor?: number }>
+
+export type AuthGuardAction = 'register' | 'login'
+
+/** Input passed to `AuthGuardContribution.check` before registration or sign-in proceeds. */
+export type AuthGuardContext = Readonly<{
+	action: AuthGuardAction
+	email: string
+	displayName?: string
+	clientAddress: string | null
+	/** True when creating the site's initial administrator account on first boot. */
+	initialAdmin?: boolean
+	/** Form values submitted under `ext.<guardId>.<field>` from `auth.register` / `auth.login` slots. */
+	fields: Readonly<Record<string, string>>
+}>
+
+/** Input passed to `AuthGuardContribution.verifyLogin` after password verification succeeds. */
+export type AuthLoginVerifyContext = Readonly<{
+	userId: string
+	email: string
+	clientAddress: string | null
+	fields: Readonly<Record<string, string>>
+}>
+
+/** Returned by an auth guard that refuses registration or sign-in. */
+export type AuthGuardRejection = Readonly<{
+	code?: Extract<ForumErrorCode, 'invalid' | 'forbidden' | 'rate_limited' | 'unavailable'>
+	message: string
+	key?: ErrorKey
+	params?: ErrorParams
+}>
+
+/**
+ * Registration and password sign-in guard contributed by a plugin (anti-bot challenges, invite
+ * codes, two-factor authentication).
+ */
+export type AuthGuardContribution = Readonly<{
+	/** Stable ID; also the `<extId>` prefix read from `ext.<id>.<field>` form inputs. */
+	id: string
+	/**
+	 * Runs before registration creates an account, or before password sign-in verifies credentials.
+	 * Returning a rejection aborts the request with that error.
+	 */
+	check?: (
+		context: AuthGuardContext,
+	) => AuthGuardRejection | void | Promise<AuthGuardRejection | void>
+	/**
+	 * Runs on password sign-in only after the password is confirmed valid (so unknown accounts and
+	 * wrong passwords cannot probe 2FA enrollment).
+	 */
+	verifyLogin?: (
+		context: AuthLoginVerifyContext,
+	) => AuthGuardRejection | void | Promise<AuthGuardRejection | void>
+	/** Runs after a new account is created and committed; failures are logged. */
+	afterRegister?: (context: AuthGuardContext & Readonly<{ userId: string }>) => void | Promise<void>
+	/** Runs if registration fails after `check` already ran (e.g. to release a reserved invite). */
+	rollbackRegister?: (context: AuthGuardContext) => void | Promise<void>
+}>
+
 /**
  * The `forum` service: accounts, permissions and the places a plugin can extend. Every `register…`
  * returns a disposer; what a plugin registered is also withdrawn when it stops.
@@ -470,6 +554,34 @@ export interface ForumService {
 	findUserByHandle(handle: string): Promise<UserDto | null>
 	/** The site's name and branding. */
 	site(): SiteDto
+	/** Every category `principal` may view, in display order (plugin API 1.5). */
+	listCategories(principal: Principal): Promise<ViewerCategoryDto[]>
+	/** One page of recent threads visible to `principal` (plugin API 1.5). */
+	listRecentThreads(
+		principal: Principal,
+		paging?: PageRequest,
+		filter?: RecentThreadsQuery,
+	): Promise<RecentThreadsDto>
+	/** One page of threads in a category visible to `principal` (plugin API 1.5). */
+	listThreads(
+		principal: Principal,
+		categorySlug: string,
+		paging?: PageRequest,
+	): Promise<ForumResult<CategoryThreadsDto>>
+	/** One thread and a page of its posts visible to `principal` (plugin API 1.5). */
+	getThread(
+		principal: Principal,
+		threadRef: string,
+		paging?: ThreadPageQuery,
+	): Promise<ForumResult<ThreadDetailDto>>
+	/** One page of replies inside a top-level floor visible to `principal` (plugin API 1.5). */
+	listReplies(
+		principal: Principal,
+		postId: string,
+		paging?: PageRequest,
+	): Promise<ForumResult<PageDto<PostDto>>>
+	/** Recent public posts written by `userId` in guest-visible categories (plugin API 1.5). */
+	listRecentPublicPostsByUser(userId: string, limit?: number): Promise<PublicUserPostSummary[]>
 	/**
 	 * Puts text a plugin is about to store through what posts go through: write limits, banned words,
 	 * link rules. Call it after the plugin's own permission check; an error is the refusal.
@@ -487,6 +599,8 @@ export interface ForumService {
 	registerPaletteCommands(contribution: PaletteCommandContribution): () => void
 	/** Offers themes beside the built-in ones (plugin API 1.4). */
 	registerThemes(contribution: ThemeContribution): () => void
+	/** Guards registration and password sign-in (plugin API 1.5). */
+	registerAuthGuard(contribution: AuthGuardContribution): () => void
 }
 
 /** The `api` service: a plugin's own endpoints under `/api/forum/ext/<extId>/`. */
@@ -500,4 +614,6 @@ export interface ApiService {
 	): () => void
 	/** Serves binary files at `GET /api/forum/ext/:extId/files/:fileId`. */
 	registerExtFile(contribution: ExtFileContribution): () => void
+	/** The forum's configured public origin (`https://forum.example.com`), or null if unset (plugin API 1.5). */
+	publicOrigin(): string | null
 }

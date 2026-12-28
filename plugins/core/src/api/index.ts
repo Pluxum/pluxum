@@ -54,9 +54,10 @@ declare module '@pluxum/sdk' {
 
 /**
  * Protocol-level raw HTTP handlers on the fixed scopes (ActivityPub, WebFinger, MCP). `/nodeinfo`
- * is answered by the `well-known` handlers, and MCP lives at `/api/forum/mcp`.
+ * is answered by the `well-known` handlers, MCP lives at `/api/forum/mcp`, and `robots` /
+ * `sitemap` are left free for SEO plugins to mount directly on `ingress`.
  */
-export type RawEndpointScope = Exclude<RawScope, 'nodeinfo'>
+export type RawEndpointScope = Exclude<RawScope, 'nodeinfo' | 'robots' | 'sitemap'>
 export type RawHandlerContribution = Readonly<{
 	id: string
 	scope: RawEndpointScope
@@ -207,6 +208,11 @@ export class ForumApiPlugin
 	/** The registered ext file contributor IDs. */
 	extFileIds(): string[] {
 		return this.extFiles.ids()
+	}
+
+	/** The forum's configured public origin (`https://forum.example.com`), or null if unset. */
+	publicOrigin(): string | null {
+		return this.auth.publicOrigin()
 	}
 
 	/**
@@ -664,6 +670,7 @@ export class ForumApiPlugin
 			extFileIds: this.extFileIds.bind(this),
 			registerRawHandler: this.registerRawHandler.bind(this),
 			authenticateRequest: this.authenticateRequest.bind(this),
+			publicOrigin: this.publicOrigin.bind(this),
 		}
 	}
 
@@ -918,4 +925,5 @@ export type ForumApiService = Pick<
 	| 'extFileIds'
 	| 'registerRawHandler'
 	| 'authenticateRequest'
+	| 'publicOrigin'
 >

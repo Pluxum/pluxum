@@ -1,6 +1,7 @@
 name: Images
 
-# Builds and publishes the single-process deployment image to GitHub Container Registry:
+# Builds and publishes the single-process multi-arch deployment image (linux/amd64 + linux/arm64)
+# to GitHub Container Registry:
 #   ghcr.io/pluxum/pluxum
 # Release workflow calls this via workflow_call with `version` to publish `<version>`, `<major>.<minor>`, and `latest`.
 on:
@@ -25,9 +26,19 @@ concurrency:
   cancel-in-progress: ${{ inputs.version == '' }}
 
 jobs:
-  publish:
-    runs-on: ubuntu-latest
-    timeout-minutes: 60
+  build:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - platform: linux/amd64
+            runner: ubuntu-24.04
+            slug: amd64
+          - platform: linux/arm64
+            runner: ubuntu-24.04-arm
+            slug: arm64
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 45
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -49,14 +60,72 @@ jobs:
             type=semver,pattern={{major}}.{{minor}},value=${{ inputs.version }},enable=${{ inputs.version != '' }}
             type=raw,value=latest,enable=${{ inputs.version != '' }}
             type=raw,value=edge,enable=${{ inputs.version == '' }}
-      - uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # v7.4.0
+      - id: build
+        uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # v7.4.0
         with:
           context: .
-          platforms: linux/amd64
-          push: true
+          platforms: ${{ matrix.platform }}
           build-args: |
             PLUXUM_VERSION=${{ inputs.version || 'edge' }}
-          tags: ${{ steps.meta.outputs.tags }}
           labels: ${{ steps.meta.outputs.labels }}
-          cache-from: type=gha,scope=pluxum-build
-          cache-to: type=gha,scope=pluxum-build,mode=max
+          outputs: type=image,name=${{ fromJSON(steps.meta.outputs.json).tags[0] }},push-by-digest=true,name-canonical=true,push=true
+          cache-from: type=gha,scope=pluxum-build-${{ matrix.slug }}
+          cache-to: type=gha,scope=pluxum-build-${{ matrix.slug }},mode=max
+      - name: Export digest
+        run: |
+          mkdir -p /tmp/digests
+          digest="${{ steps.build.outputs.digest }}"
+          touch "/tmp/digests/${digest#sha256:}"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: digests-${{ matrix.slug }}
+          path: /tmp/digests/*
+          if-no-files-found: error
+          retention-days: 1
+
+  merge:
+    runs-on: ubuntu-24.04
+    needs: [build]
+    timeout-minutes: 15
+    steps:
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          path: /tmp/digests
+          pattern: digests-*
+          merge-multiple: true
+      - uses: docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069 # v4.4.1
+      - uses: docker/login-action@8aa5831fb8d48d8f76594c7ddde61ae58019f550 # v4.8.0
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+      - id: meta
+        uses: docker/metadata-action@dc802804100637a589fabce1cb79ff13a1411302 # v6.2.0
+        with:
+          context: git
+          images: ghcr.io/${{ github.repository_owner }}/pluxum
+          tags: |
+            type=semver,pattern={{version}},value=${{ inputs.version }},enable=${{ inputs.version != '' }}
+            type=semver,pattern={{major}}.{{minor}},value=${{ inputs.version }},enable=${{ inputs.version != '' }}
+            type=raw,value=latest,enable=${{ inputs.version != '' }}
+            type=raw,value=edge,enable=${{ inputs.version == '' }}
+      - name: Create manifest list and push
+        env:
+          TAGS: ${{ steps.meta.outputs.tags }}
+        run: |
+          set -euo pipefail
+          tag_args=()
+          image=""
+          while IFS= read -r tag; do
+            [ -z "$tag" ] && continue
+            if [ -z "$image" ]; then
+              image="${tag%:*}"
+            fi
+            tag_args+=(-t "$tag")
+          done <<< "$TAGS"
+          digest_args=()
+          for file in /tmp/digests/*; do
+            digest_args+=("${image}@sha256:$(basename "$file")")
+          done
+          docker buildx imagetools create "${tag_args[@]}" "${digest_args[@]}"
+          docker buildx imagetools inspect "${tag_args[1]}"

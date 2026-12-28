@@ -158,6 +158,24 @@ describe('ForumAuthPlugin without a session store', () => {
 		}
 	})
 
+	it('allows loopback plain HTTP public origin in production for local evaluation', async () => {
+		const previous = process.env.NODE_ENV
+		process.env.NODE_ENV = 'production'
+		try {
+			await using harness = await createTestRuntime({ redis: createBrokenRedis() })
+			harness.register(ForumCorePlugin, { migrations: CORE_MIGRATIONS_DIR })
+			harness.register(ForumAuthPlugin, {
+				rawRedisKeys: true,
+				config: { publicOrigin: 'http://localhost:3000' },
+			})
+			await harness.runtime.startAll()
+			expect(harness.runtime.getState('auth')?.status).toBe('running')
+			expect(harness.runtime.getService('auth')?.publicOrigin()).toBe('http://localhost:3000')
+		} finally {
+			process.env.NODE_ENV = previous
+		}
+	})
+
 	it('refuses clearing OIDC config when password login is unavailable', async () => {
 		await using env = await startAuth({
 			redis: createBrokenRedis(),

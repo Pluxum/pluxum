@@ -1213,6 +1213,51 @@ export class RoleStore {
 		return admins.length > 0 && admins.every((admin) => admin.userId === userId)
 	}
 
+	/** Whether at least one lasting global administrator currently exists. */
+	async hasGlobalAdmin(): Promise<boolean> {
+		const [row] = await this.db
+			.select({ id: userRoles.id })
+			.from(userRoles)
+			.where(
+				and(eq(userRoles.role, 'admin'), isNull(userRoles.categoryId), isNull(userRoles.expiresAt)),
+			)
+			.limit(1)
+		return row !== undefined
+	}
+
+	/**
+	 * Atomically promotes `userId` to lasting global admin only when zero lasting global admins
+	 * exist. Serialized with a transaction-scoped advisory lock so concurrent sign-ups cannot race.
+	 */
+	async claimInitialAdmin(userId: string): Promise<boolean> {
+		if (!isEntityId(userId)) return false
+		return this.db.transaction(async (tx) => {
+			await tx.execute(sql`select pg_advisory_xact_lock(7270981)`)
+			const [user] = await tx.select({ id: users.id }).from(users).where(eq(users.id, userId))
+			if (!user) return false
+			const [existing] = await tx
+				.select({ id: userRoles.id })
+				.from(userRoles)
+				.where(
+					and(
+						eq(userRoles.role, 'admin'),
+						isNull(userRoles.categoryId),
+						isNull(userRoles.expiresAt),
+					),
+				)
+				.limit(1)
+			if (existing) return false
+			await tx
+				.insert(userRoles)
+				.values({ userId, role: 'admin', categoryId: null, expiresAt: null })
+				.onConflictDoUpdate({
+					target: [userRoles.userId, userRoles.role, userRoles.categoryId],
+					set: { expiresAt: null },
+				})
+			return true
+		})
+	}
+
 	// ── Checks ─────────────────────────────────────────────────────────────────────────────
 
 	private async detail(roleId: string): Promise<Outcome<RoleDetail>> {

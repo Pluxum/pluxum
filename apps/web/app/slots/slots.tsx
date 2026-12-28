@@ -93,6 +93,10 @@ export type SlotProps = {
 	'category.badges': { categoryId: string }
 	/** Inside a thread's header meta/status area (presence, live stream bar). */
 	'thread.header': { thread: ThreadDto }
+	/** Inside the registration form on `/login?mode=register` (invite codes, anti-bot challenges). */
+	'auth.register': { mode: 'register'; initialAdmin?: boolean; error?: string }
+	/** Inside the sign-in form on `/login` (2FA codes, anti-bot challenges). */
+	'auth.login': { mode: 'login'; error?: string }
 }
 
 export type MountedSlot = Extract<UiSlot, keyof SlotProps>
@@ -593,4 +597,24 @@ export function ThreadHeaderSlots({
 			return true
 		})
 		.map(([extId, Component]) => <Component key={`${extId}:${thread.id}`} thread={thread} />)
+}
+
+/** What running extensions put inside the registration form (invite codes, anti-bot widgets). */
+export function AuthRegisterSlots({
+	initialAdmin,
+	error,
+}: {
+	initialAdmin?: boolean
+	error?: string
+}) {
+	return useFilled('auth.register').map(([extId, Component]) => (
+		<Component key={extId} mode="register" initialAdmin={initialAdmin} error={error} />
+	))
+}
+
+/** What running extensions put inside the sign-in form (2FA inputs, anti-bot widgets). */
+export function AuthLoginSlots({ error }: { error?: string }) {
+	return useFilled('auth.login').map(([extId, Component]) => (
+		<Component key={extId} mode="login" error={error} />
+	))
 }

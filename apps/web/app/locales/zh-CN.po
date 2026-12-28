@@ -2117,9 +2117,17 @@ msgstr "创建收藏夹"
 msgid "创建版块"
 msgstr "创建版块"
 
+#: app/routes/login.tsx
+msgid "创建管理员账号"
+msgstr "创建管理员账号"
+
 #: ../../plugins/social/src/web/messages/messages-page.tsx
 msgid "创建群聊"
 msgstr "创建群聊"
+
+#: app/routes/login.tsx
+msgid "初始化管理员"
+msgstr "初始化管理员"
 
 #: ../../plugins/integrations/src/agents/web/agents/agents.tsx
 #: ../../plugins/posts/src/annotations/web/annotations.tsx
@@ -7700,7 +7708,6 @@ msgstr "请先接入外部账号登录，否则管理员会进不来"
 #: ../../plugins/moderation/src/web/moderation/moderation-page.tsx
 #: ../../plugins/notifications/src/web/notifications/notifications-page.tsx
 #: ../../plugins/social/src/web/messages/messages-page.tsx
-#: app/routes/admin.tsx
 #: app/routes/settings.tsx
 msgid "请先登录"
 msgstr "请先登录"
@@ -8756,6 +8763,10 @@ msgstr "饱和度和亮度"
 #: ../../plugins/moderation/src/web/moderation/moderation-page.tsx
 msgid "首帖"
 msgstr "首帖"
+
+#: app/routes/login.tsx
+msgid "首次启动：此账号将成为站点管理员，创建后会自动进入管理后台。"
+msgstr "首次启动：此账号将成为站点管理员，创建后会自动进入管理后台。"
 
 #: app/lib/admin-catalog.ts
 msgid "首页「你离开期间」与摘要邮件"

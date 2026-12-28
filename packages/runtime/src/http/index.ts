@@ -136,6 +136,8 @@ const INGRESS_PREFIXES: Readonly<Record<IngressScope, string>> = {
 	nodeinfo: '/nodeinfo',
 	ap: '/ap',
 	mcp: '/mcp',
+	robots: '/robots.txt',
+	sitemap: '/sitemap.xml',
 }
 
 /** Whether admin routes can be used at all, and what guards their writes then. */
@@ -1232,11 +1234,13 @@ export function createPluxumHttpApp(options: CreatePluxumHttpAppOptions): {
 	})
 
 	for (const [scope, prefix] of Object.entries(INGRESS_PREFIXES)) {
-		app.all(`${prefix}/*`, async (c, next) => {
+		const forward: MiddlewareHandler = async (c, next) => {
 			// oxlint-disable-next-line typescript/no-unsafe-type-assertion -- keys of INGRESS_PREFIXES
 			const mounted = mounts.get(scope as IngressScope)
 			return mounted ? mounted.fetch(c.req.raw) : next()
-		})
+		}
+		app.all(prefix, forward)
+		app.all(`${prefix}/*`, forward)
 	}
 
 	options.configureRoutes?.(app)
@@ -1305,6 +1309,7 @@ export async function createPluxumSingleProcessServer(
 		...Object.values(INGRESS_PREFIXES).filter((p) => !p.startsWith('/api/')),
 	]
 	for (const prefix of delegated) {
+		rootApp.all(prefix, (c) => options.httpApp.fetch(c.req.raw))
 		rootApp.all(`${prefix}/*`, (c) => options.httpApp.fetch(c.req.raw))
 	}
 

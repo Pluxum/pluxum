@@ -2117,9 +2117,17 @@ msgstr "Criar coleções"
 msgid "创建版块"
 msgstr "Criar secção"
 
+#: app/routes/login.tsx
+msgid "创建管理员账号"
+msgstr "Criar conta de administrador"
+
 #: ../../plugins/social/src/web/messages/messages-page.tsx
 msgid "创建群聊"
 msgstr "Criar grupo"
+
+#: app/routes/login.tsx
+msgid "初始化管理员"
+msgstr "Configuração inicial de administrador"
 
 #: ../../plugins/integrations/src/agents/web/agents/agents.tsx
 #: ../../plugins/posts/src/annotations/web/annotations.tsx
@@ -7700,7 +7708,6 @@ msgstr "Configure primeiro o início de sessão externo, caso contrário os admi
 #: ../../plugins/moderation/src/web/moderation/moderation-page.tsx
 #: ../../plugins/notifications/src/web/notifications/notifications-page.tsx
 #: ../../plugins/social/src/web/messages/messages-page.tsx
-#: app/routes/admin.tsx
 #: app/routes/settings.tsx
 msgid "请先登录"
 msgstr "Inicie sessão primeiro"
@@ -8756,6 +8763,10 @@ msgstr "Saturação e brilho"
 #: ../../plugins/moderation/src/web/moderation/moderation-page.tsx
 msgid "首帖"
 msgstr "Publicação inicial"
+
+#: app/routes/login.tsx
+msgid "首次启动：此账号将成为站点管理员，创建后会自动进入管理后台。"
+msgstr "Primeira inicialização: esta conta será administradora do site e levará diretamente à administração."
 
 #: app/lib/admin-catalog.ts
 msgid "首页「你离开期间」与摘要邮件"
